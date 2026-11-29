@@ -25,9 +25,18 @@ const doRegion = cfg.get("doRegion") ?? "syd";
 //   pulumi config set --secret digitalocean:token <token>
 //   pulumi config set --secret cloudflare:apiToken <token>
 //   pulumi config set --secret neonApiKey <key>
+//   pulumi config set --secret sessionSecret "$(openssl rand -hex 32)"
 const cloudflareAccountId = cfg.require("cloudflareAccountId");
 const neonApiKey = cfg.requireSecret("neonApiKey");
 const neonOrgId = cfg.require("neonOrgId");
+// Signs the sign-in cookie. Changing it signs everyone out.
+const sessionSecret = cfg.requireSecret("sessionSecret");
+
+// Client ID of the Google OAuth web client behind the "Sign in with Google" button.
+// Not a secret: every visitor's browser receives it.
+const googleClientId =
+  cfg.get("googleClientId") ??
+  "738679012222-d54g89koljqjr86imr0b72di7d3m0jha.apps.googleusercontent.com";
 
 // =================================================================================
 // 1. Neon — managed Postgres
@@ -100,6 +109,19 @@ const backendApp = new digitalocean.App("apartment-review-backend", {
             key: "CORS_ORIGINS",
             value: frontendOrigin,
           },
+          {
+            key: "GOOGLE_CLIENT_ID",
+            value: googleClientId,
+          },
+          {
+            key: "SESSION_SECRET",
+            value: sessionSecret,
+            type: "SECRET",
+          },
+          {
+            key: "SESSION_HTTPS_ONLY",
+            value: "true",
+          },
         ],
         healthCheck: {
           httpPath: "/",
@@ -136,7 +158,11 @@ const frontendProject = new cloudflare.PagesProject("apartment-review-frontend",
   deploymentConfigs: {
     production: {
       environmentVariables: {
-        VITE_API_URL: backendApp.liveUrl,
+        // The browser calls the frontend's own /api, and functions/api/[[path]].js
+        // passes it on to BACKEND_URL. One site, so the sign-in cookie is sent.
+        VITE_API_URL: "/api",
+        BACKEND_URL: backendApp.liveUrl,
+        VITE_GOOGLE_CLIENT_ID: googleClientId,
       },
     },
   },

@@ -75,8 +75,12 @@ pulumi stack output databaseConnectionString --show-secrets  # Neon connection s
 
 ## How the two apps find each other
 
-- **`VITE_API_URL`** is set as a Cloudflare Pages build-time env var from the DigitalOcean
-  app's live URL; `src/stores/apartment.ts` reads it via `import.meta.env.VITE_API_URL`.
+- **`VITE_API_URL`** is `/api` on Cloudflare Pages, so the browser only ever calls the
+  frontend's own address. `apartment-review-vue/functions/api/[[path]].js` passes each call on
+  to **`BACKEND_URL`** (the DigitalOcean app's live URL). One site, so the sign-in cookie is sent.
+- **`GOOGLE_CLIENT_ID`**, **`SESSION_SECRET`** and **`SESSION_HTTPS_ONLY`** on the DigitalOcean
+  app, and **`VITE_GOOGLE_CLIENT_ID`** on Pages, turn on Google sign-in. Set the secret once:
+  `pulumi config set --secret sessionSecret "$(openssl rand -hex 32)"`.
 - **`CORS_ORIGINS`** is set on the DigitalOcean app to `https://apartment-review.pages.dev`,
   derived from the Pages project name rather than read off the Pages resource (which would be
   a cycle: the Pages build needs the backend URL, the backend needs the Pages origin). Preview
