@@ -9,11 +9,11 @@
 
 ## Progress
 
-![](https://img.shields.io/badge/PROGRESS-4%2F7_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-29%2F40-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/CI_ON_MAIN-GREEN-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/PRODUCTION-LIVE-2ea44f?style=for-the-badge)
+![](https://img.shields.io/badge/PROGRESS-5%2F7_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-31%2F40-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/CI_ON_MAIN-GREEN-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/PRODUCTION-LIVE-2ea44f?style=for-the-badge)
 
 ```
-TASKS   🟩🟩🟩🟩⬜⬜⬜   4 / 7
-STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜   29 / 40
+TASKS   🟩🟩🟩🟩🟩⬜⬜   5 / 7
+STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜   31 / 40
 ```
 
 | # | Task | Status | Steps |
@@ -23,7 +23,7 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜�
 | 3 | Frontend CI workflow | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩 4/4 |
 | 4 | Pulumi points at the monorepo | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 9/9 |
 | 5 | **First production deploy (manual)** | ![](https://img.shields.io/badge/IN_PROGRESS-f0ad4e?style=flat-square) | 🟩🟩🟩🟩🟩⬜ 5/6 |
-| 6 | Backend deploy job | ![](https://img.shields.io/badge/IN_PROGRESS-f0ad4e?style=flat-square) | 🟩🟩⬜⬜ 2/4 |
+| 6 | Backend deploy job | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩 4/4 |
 | 7 | Dependabot | ![](https://img.shields.io/badge/READY-0969da?style=flat-square) | ⬜⬜⬜⬜⬜⬜ 0/6 |
 
 **Milestones**
@@ -36,9 +36,10 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜�
 - ✅ `VITE_API_URL` wiring done ahead of the plan (`d424bee`)
 - ✅ `infra/` moved to the repo root, beside the two apps
 - ✅ Repo public since 2026-11-08
+- ✅ First automatic backend deploy from CI 2026-11-27, run 45852774559
 - ✅ Production live 2026-11-27: https://apartment-review.pages.dev + https://apartment-review-backend-dvibp.ondigitalocean.app
 
-**🟡 Next: Task 6 step 3, commit and push `backend.yml`, then watch the first automatic deploy.**
+**🔵 Next: Task 7, Dependabot. Task 5 step 6 (Cloudflare build filter) is optional and still open.**
 
 - The one manual task: dashboard clicks and real API tokens.
 - Run from `infra/`.
@@ -700,9 +701,9 @@ gh variable set DO_APP_ID -R tom-leon/apartment-review --body "$(pulumi stack ou
 
 ---
 
-## 🟡 Task 6: Backend deploy job
+## ✅ Task 6: Backend deploy job
 
-![](https://img.shields.io/badge/TASK_6-IN_PROGRESS-f0ad4e?style=for-the-badge) 🟩🟩⬜⬜ **2/4** · 2026-11-27
+![](https://img.shields.io/badge/TASK_6-DONE-2ea44f?style=for-the-badge) 🟩🟩🟩🟩 **4/4** · commit 85a4e08 · 2026-11-27
 
 > [!WARNING]
 > Do not add this job before the secret and variable exist, or every push to `main` goes red (review focus 6).
@@ -739,10 +740,10 @@ gh variable set DO_APP_ID -R tom-leon/apartment-review --body "$(pulumi stack ou
   - Run: `python3 -c "import yaml; yaml.safe_load(open('.github/workflows/backend.yml')); print('ok')"`
   - Expected: `ok`
 
-- [ ] 🔲 **Step 3: Commit and push to `main`**
+- [x] ✅ **Step 3: Commit and push to `main`** — `85a4e08`, pushed 2026-11-27
   - Message: `deploy backend from CI after tests pass`
 
-- [ ] 🔲 **Step 4: Verify end to end**
+- [x] ✅ **Step 4: Verify end to end** — run 45852774559: `test` 46 s, `deploy` 2 m 57 s, doctl printed deployment 508839fe ACTIVE; backend `/` and `/apartments/recent` 200 after
   - The push changes `backend.yml`, so the workflow runs.
   - Actions → `backend` → `test` green, then `deploy` green with `doctl` printing the deployment reaching `ACTIVE`.
   - DigitalOcean → the app → Deployments shows a new deployment whose source is the API, not a Git push.
