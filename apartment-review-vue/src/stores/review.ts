@@ -17,6 +17,8 @@ export interface NewReview {
   reviewText: string;
   /** The reviewer's unit in the building, or "" when left blank. Never shown to visitors. */
   unitNumber: string;
+  /** The reviewer's own choice: may readers see the day the review was posted? */
+  showPostDate: boolean;
 }
 
 const FAILURES: Record<number, string> = {
@@ -47,6 +49,7 @@ export async function postReview(review: NewReview) {
   await send("/reviews", {
     apartment_uid: apartment.uid,
     unit_number: review.unitNumber || null,
+    show_post_date: review.showPostDate,
     content: review.reviewText,
     landlord_rating: review.landlordRating,
     location_rating: review.locationRating,

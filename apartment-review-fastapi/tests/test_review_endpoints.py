@@ -148,6 +148,94 @@ def test_an_edit_keeps_the_unit_number(as_tenant, apartment, db):
     assert db.query(Review).one().unit_number == "12A"
 
 
+def test_the_choice_to_show_the_date_is_saved_with_the_review(as_tenant, apartment, db):
+    post_review(as_tenant, apartment.uid, content="Fine.", show_post_date=True)
+
+    assert db.query(Review).one().show_post_date is True
+
+
+def test_a_review_shows_no_date_unless_its_writer_chose_to_show_it(
+    as_tenant, apartment
+):
+    posted = post_review(as_tenant, apartment.uid, content="Fine.")
+
+    visible = as_tenant.get(f"/apartments/{apartment.uid}/reviews").json()
+    assert posted.json()["posted_on"] is None
+    assert visible[0]["posted_on"] is None
+
+
+def test_a_review_with_a_hidden_date_says_nothing_about_when_it_was_written(
+    client, apartment, tenant, db
+):
+    add_review(
+        db,
+        apartment,
+        tenant,
+        created_at=datetime(2026, 11, 29, 2, 34, 56),
+        updated_at=datetime(2026, 11, 29, 3, 45, 57),
+    )
+
+    answer = client.get(f"/apartments/{apartment.uid}/reviews").text
+    assert "2026-11-29" not in answer
+    assert "34:56" not in answer
+    assert "45:57" not in answer
+
+
+def test_a_review_shows_the_day_it_was_posted_when_its_writer_chose_to_show_it(
+    client, apartment, tenant, db
+):
+    add_review(
+        db,
+        apartment,
+        tenant,
+        show_post_date=True,
+        created_at=datetime(2026, 11, 29, 2, 0),
+    )
+
+    visible = client.get(f"/apartments/{apartment.uid}/reviews").json()
+    assert visible[0]["posted_on"] == "2026-11-29"
+
+
+def test_the_day_shown_is_the_day_in_sydney(client, apartment, tenant, db):
+    # Saved times run on the UTC clock: 10 pm there is the next morning in Sydney.
+    add_review(
+        db,
+        apartment,
+        tenant,
+        show_post_date=True,
+        created_at=datetime(2026, 11, 29, 22, 0),
+    )
+
+    visible = client.get(f"/apartments/{apartment.uid}/reviews").json()
+    assert visible[0]["posted_on"] == "2026-11-30"
+
+
+def test_a_review_with_a_shown_date_shows_only_the_day_it_was_posted(
+    client, apartment, tenant, db
+):
+    add_review(
+        db,
+        apartment,
+        tenant,
+        show_post_date=True,
+        created_at=datetime(2026, 11, 29, 2, 34, 56),
+        updated_at=datetime(2026, 12, 1, 3, 45, 57),
+    )
+
+    answer = client.get(f"/apartments/{apartment.uid}/reviews").text
+    assert "34:56" not in answer
+    assert "45:57" not in answer
+    assert "2026-12-01" not in answer
+
+
+def test_an_edit_keeps_the_choice_to_show_the_date(as_tenant, apartment, db):
+    posted = post_review(as_tenant, apartment.uid, content="Fine.", show_post_date=True)
+
+    as_tenant.put(f"/reviews/{posted.json()['uid']}", json={"content": "Better."})
+
+    assert db.query(Review).one().show_post_date is True
+
+
 def test_posting_a_review_needs_sign_in(client, apartment, db):
     response = post_review(client, apartment.uid, content="Fine.")
 

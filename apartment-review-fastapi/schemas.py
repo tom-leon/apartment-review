@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from uuid import UUID
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 
@@ -92,6 +92,7 @@ class ReviewCreate(ReviewUpdate):
 
     apartment_uid: UUID
     unit_number: Optional[str] = Field(default=None, max_length=20)
+    show_post_date: bool = False
 
 
 class ReviewResponse(BaseModel):
@@ -109,8 +110,8 @@ class ReviewResponse(BaseModel):
 
     status: str
 
-    created_at: datetime
-    updated_at: datetime
+    # The day it was posted, only when its writer chose to show it. Never a time.
+    posted_on: Optional[date]
 
     class Config:
         from_attributes = True

@@ -143,6 +143,46 @@ describe("CreateReviewModal posting", () => {
     expect(JSON.parse(bodies[1]).unit_number).toBe("12A");
   });
 
+  it("sends the choice to show the date when the box is ticked", async () => {
+    const bodies: string[] = [];
+    apiAnswers(201, bodies);
+    const modal = await mountModal();
+    await pickAddress(modal);
+    await modal.find("#showPostDate").setValue(true);
+
+    await postButton(modal).trigger("click");
+    await flushPromises();
+
+    expect(JSON.parse(bodies[1]).show_post_date).toBe(true);
+  });
+
+  it("keeps the date hidden when the box is left unticked", async () => {
+    const bodies: string[] = [];
+    apiAnswers(201, bodies);
+    const modal = await mountModal();
+    await pickAddress(modal);
+
+    await postButton(modal).trigger("click");
+    await flushPromises();
+
+    expect(JSON.parse(bodies[1]).show_post_date).toBe(false);
+  });
+
+  it("starts with the box unticked again for the next review", async () => {
+    apiAnswers(201);
+    const modal = await mountModal();
+    await pickAddress(modal);
+    await modal.find("#showPostDate").setValue(true);
+    await postButton(modal).trigger("click");
+    await flushPromises();
+
+    await modal.setProps({ visible: false });
+    await modal.setProps({ visible: true });
+    await flushPromises();
+
+    expect((modal.find("#showPostDate").element as HTMLInputElement).checked).toBe(false);
+  });
+
   it("asks for an address from the list when none was picked", async () => {
     const requested = apiAnswers(201);
     const modal = await mountModal();

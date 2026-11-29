@@ -29,7 +29,7 @@
           aria-describedby="unitNumber-help"
         />
         <Message id="unitNumber-help" size="small" severity="secondary" variant="simple">
-          Leave blank to stay anonymous.
+          Leave blank to stay anonymous 😉
         </Message>
       </div>
 
@@ -66,6 +66,16 @@
         />
       </div>
 
+      <div class="field">
+        <div class="check-row">
+          <Checkbox v-model="showPostDate" inputId="showPostDate" binary />
+          <label for="showPostDate">Show the date I posted this review</label>
+        </div>
+        <Message size="small" severity="secondary" variant="simple">
+          Leave it unticked and readers see no date.
+        </Message>
+      </div>
+
       <div v-if="askedToSignIn && !user" class="field">
         <Message severity="info">
           Sign in to post. Your name is never shown with your review.
@@ -90,6 +100,7 @@ import AutoComplete from "primevue/autocomplete";
 import InputText from "primevue/inputtext";
 import Textarea from "primevue/textarea";
 import Slider from "primevue/slider";
+import Checkbox from "primevue/checkbox";
 import Button from "primevue/button";
 import Message from "primevue/message";
 import { useApartmentStore } from "@/stores/apartment";
@@ -121,6 +132,7 @@ const locationRating = ref(50);
 const conditionRating = ref(50);
 const quietnessRating = ref(50);
 const reviewText = ref("");
+const showPostDate = ref(false);
 const filteredAddresses = ref<Place[]>([]);
 const posting = ref(false);
 const error = ref("");
@@ -160,6 +172,7 @@ async function submitReview() {
     quietnessRating: quietnessRating.value,
     reviewText: reviewText.value,
     unitNumber: unitNumber.value.trim(),
+    showPostDate: showPostDate.value,
   };
 
   posting.value = true;
@@ -185,6 +198,7 @@ function resetForm() {
   conditionRating.value = 50;
   quietnessRating.value = 50;
   reviewText.value = "";
+  showPostDate.value = false;
   filteredAddresses.value = [];
   askedToSignIn.value = false;
   error.value = "";
@@ -240,11 +254,34 @@ label {
   font-weight: 600;
 }
 
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .rating-row {
   display: grid;
   grid-template-columns: 8rem 1fr 2rem;
   gap: 1rem;
   align-items: center;
   padding: 0.375rem 0;
+}
+
+/* The track is only 3px tall: make the whole row height clickable. */
+.rating-row .p-slider {
+  cursor: pointer;
+}
+
+.rating-row .p-slider::before {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+
+/* Glide to a clicked spot; off while dragging so the handle keeps up with the mouse. */
+.rating-row .p-slider[data-p-sliding="false"] :deep(.p-slider-handle),
+.rating-row .p-slider[data-p-sliding="false"] :deep(.p-slider-range) {
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 </style>

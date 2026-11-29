@@ -19,6 +19,7 @@ const review: NewReview = {
   quietnessRating: 70,
   reviewText: "Cold in winter, lovely neighbours.",
   unitNumber: "12A",
+  showPostDate: true,
 };
 
 /** Stand in for the API: record each request, answer each path with its status and body. */
@@ -61,6 +62,7 @@ describe("posting a review", () => {
     expect(JSON.parse(requests[1].init!.body as string)).toEqual({
       apartment_uid: "a1",
       unit_number: "12A",
+      show_post_date: true,
       content: "Cold in winter, lovely neighbours.",
       landlord_rating: 55,
       location_rating: 90,

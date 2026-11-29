@@ -1,8 +1,9 @@
 from sqlmodel import SQLModel, Field, Index
-from sqlalchemy import UniqueConstraint
+from sqlalchemy import UniqueConstraint, false
 from uuid import UUID, uuid4
-from datetime import datetime
+from datetime import date, datetime, timezone
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 
 class Review(SQLModel, table=True):
@@ -56,6 +57,22 @@ class Review(SQLModel, table=True):
         description="pending, published or rejected",
     )
 
+    # The writer's own choice, made when posting. Without it visitors get no date.
+    show_post_date: bool = Field(
+        default=False,
+        sa_column_kwargs={"server_default": false()},
+        description="Whether visitors may see the day the review was posted",
+    )
+
     # Metadata
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+    @property
+    def posted_on(self) -> Optional[date]:
+        """The day the review was posted, on Sydney's calendar, when its writer
+        chose to show it. Visitors never get the time of day."""
+        if not self.show_post_date:
+            return None
+        utc = self.created_at.replace(tzinfo=timezone.utc)
+        return utc.astimezone(ZoneInfo("Australia/Sydney")).date()
