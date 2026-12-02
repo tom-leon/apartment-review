@@ -87,7 +87,7 @@ const reviewCount = computed(() =>
 .photo {
   position: relative;
   aspect-ratio: 16 / 10;
-  background: var(--p-primary-200);
+  background: var(--p-surface-800);
 }
 
 .photo img {
@@ -105,6 +105,7 @@ const reviewCount = computed(() =>
   padding: 0.125rem 0.375rem;
   border-radius: 4px;
   background: rgb(255 255 255 / 0.85);
+  color: var(--p-surface-950);
   font-size: 0.6875rem;
   line-height: 1.4;
 }
@@ -113,7 +114,7 @@ const reviewCount = computed(() =>
   display: grid;
   place-items: center;
   height: 100%;
-  color: var(--p-primary-700);
+  color: var(--p-text-muted-color);
 }
 
 .photo-placeholder .pi {
@@ -124,7 +125,6 @@ const reviewCount = computed(() =>
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--p-primary-900);
   overflow-wrap: anywhere;
 }
 
@@ -145,7 +145,7 @@ const reviewCount = computed(() =>
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--p-primary-900);
+  color: var(--p-text-color);
 }
 
 .quote {

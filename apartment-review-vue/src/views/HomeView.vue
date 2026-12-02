@@ -63,7 +63,6 @@ h1 {
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: var(--p-primary-900);
 }
 
 .lead {
@@ -83,7 +82,6 @@ h2 {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  color: var(--p-primary-900);
 }
 
 /* Four across at full width, fewer as the window narrows, one per row on a phone. */

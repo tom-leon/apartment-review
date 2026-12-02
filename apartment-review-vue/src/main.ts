@@ -17,7 +17,7 @@ app.use(router);
 app.use(PrimeVue, {
   theme: {
     preset: theme,
-    options: { darkModeSelector: false },
+    options: { darkModeSelector: ".night" },
   },
 });
 

@@ -5,10 +5,14 @@
   margin: 0;
 }
 
+/* Navy before the sky is drawn. Not on body: that would cover the sky, which sits behind the page. */
+html {
+  background: #081330;
+}
+
 body {
   min-height: 100vh;
   color: var(--p-text-color);
-  background: var(--p-primary-100);
   font-family: Inter, system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;

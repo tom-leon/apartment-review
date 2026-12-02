@@ -21,3 +21,10 @@ onMounted(() => {
   google.accounts.id.renderButton(button.value, { theme: "outline", size: "large" });
 });
 </script>
+
+<style scoped>
+/* Google draws its button in a frame of its own; on a dark page the browser backs that frame with a white box unless told the button is a light one. */
+.google-button {
+  color-scheme: light;
+}
+</style>
