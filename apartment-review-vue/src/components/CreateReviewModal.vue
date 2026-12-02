@@ -66,14 +66,9 @@
         />
       </div>
 
-      <div class="field">
-        <div class="check-row">
-          <Checkbox v-model="showPostDate" inputId="showPostDate" binary />
-          <label for="showPostDate">Show the date I posted this review</label>
-        </div>
-        <Message size="small" severity="secondary" variant="simple">
-          Leave it unticked and readers see no date.
-        </Message>
+      <div class="check-row">
+        <Checkbox v-model="showPostDate" inputId="showPostDate" binary />
+        <label for="showPostDate">Share the date I posted this review</label>
       </div>
 
       <div v-if="askedToSignIn && !user" class="field">
