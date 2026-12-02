@@ -24,7 +24,10 @@ async function mountApp() {
     history: createMemoryHistory(),
     routes: [{ path: "/", component: { template: "<div />" } }],
   });
-  const app = mount(App, { global: { plugins: [createPinia(), PrimeVue, router] } });
+  // jsdom cannot paint, so the sky is left out here; NightSky.spec.ts covers it.
+  const app = mount(App, {
+    global: { plugins: [createPinia(), PrimeVue, router], stubs: { NightSky: true } },
+  });
   await flushPromises();
   return app;
 }

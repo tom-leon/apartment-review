@@ -4,6 +4,7 @@ import { storeToRefs } from "pinia";
 import Toolbar from "primevue/toolbar";
 import Button from "primevue/button";
 import GoogleSignIn from "@/components/GoogleSignIn.vue";
+import NightSky from "@/components/NightSky.vue";
 import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
@@ -13,6 +14,7 @@ onMounted(auth.fetchMe);
 </script>
 
 <template>
+  <NightSky />
   <header>
     <Toolbar>
       <template #start>Apartment reviews</template>
