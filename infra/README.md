@@ -47,7 +47,10 @@ pulumi package add terraform-provider kislerdm/neon
 ## Configure
 
 ```bash
-pulumi stack init dev   # if you haven't already
+# The stack's record lives on this laptop, not in Pulumi's online service.
+# Without this, Pulumi finds no stack and offers to create a new one: cancel that.
+pulumi login --local
+pulumi stack select dev   # first time ever: pulumi stack init dev
 
 pulumi config set cloudflareAccountId <your-cloudflare-account-id>
 pulumi config set neonOrgId <your-neon-org-id>
@@ -55,6 +58,7 @@ pulumi config set neonOrgId <your-neon-org-id>
 pulumi config set --secret digitalocean:token <your-do-token>
 pulumi config set --secret cloudflare:apiToken <your-cloudflare-token>
 pulumi config set --secret neonApiKey <your-neon-api-key>
+pulumi config set --secret sessionSecret "$(openssl rand -hex 32)"   # signs the sign-in cookie
 ```
 
 Defaults for everything else (repo names, branch, region, instance size) live in
