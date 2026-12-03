@@ -6,6 +6,11 @@ import HomeView from "../HomeView.vue";
 import CreateReviewModal from "@/components/CreateReviewModal.vue";
 import type { RecentApartment } from "@/stores/apartment";
 
+// The test browser has no ResizeObserver, which the review box uses to follow its own height.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+} as unknown as typeof ResizeObserver;
+
 function reviewed(uid: string, street: string): RecentApartment {
   return {
     uid,
@@ -92,6 +97,23 @@ describe("HomeView", () => {
     expect(home.find(".p-message-success").text()).toContain(
       "Thanks. Your review is live.",
     );
+  });
+
+  it("offers to keep writing after the popup is closed with words in it", async () => {
+    apiAnswers(200, []);
+    const home = mount(HomeView, {
+      global: { plugins: [createPinia(), PrimeVue], stubs: { teleport: true } },
+    });
+    await flushPromises();
+    expect(home.find("button").text()).toBe("Review an apartment");
+
+    await home.find("button").trigger("click");
+    await flushPromises();
+    await home.find("#review").setValue("Great light, slow repairs.");
+    await home.findComponent(CreateReviewModal).setValue(false, "visible");
+    await flushPromises();
+
+    expect(home.find("button").text()).toBe("Keep writing your review");
   });
 
   it("loads the cards again once a review is posted, so the new one shows", async () => {

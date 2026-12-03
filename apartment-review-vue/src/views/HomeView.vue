@@ -3,7 +3,7 @@
     <h1>Tell the next tenant what it’s really like.</h1>
     <Button
       icon="pi pi-pencil"
-      label="Review an apartment"
+      :label="hasDraft ? 'Keep writing your review' : 'Review an apartment'"
       size="large"
       @click="showModal = true"
     />
@@ -20,12 +20,12 @@
       </ul>
     </section>
 
-    <CreateReviewModal v-model:visible="showModal" @submit="showPostedReview" />
+    <CreateReviewModal ref="reviewModal" v-model:visible="showModal" @submit="showPostedReview" />
   </main>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, useTemplateRef, watch } from "vue";
 import { useApartmentStore } from "@/stores/apartment";
 import { storeToRefs } from "pinia";
 import Button from "primevue/button";
@@ -41,6 +41,12 @@ const store = useApartmentStore();
 const { recentApartments, error } = storeToRefs(store);
 const showModal = ref(false);
 const posted = ref(false);
+const reviewModal = useTemplateRef("reviewModal");
+// Checked only as the popup closes, so the button never changes its words in view.
+const hasDraft = ref(false);
+watch(showModal, (open) => {
+  if (!open) hasDraft.value = Boolean(reviewModal.value?.hasDraft);
+});
 
 onMounted(() => {
   store.fetchRecentApartments(RECENT_CARDS);

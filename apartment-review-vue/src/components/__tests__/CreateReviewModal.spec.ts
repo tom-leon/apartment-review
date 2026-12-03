@@ -6,6 +6,11 @@ import AutoComplete from "primevue/autocomplete";
 import CreateReviewModal from "../CreateReviewModal.vue";
 import { useAuthStore } from "@/stores/auth";
 
+// The test browser has no ResizeObserver, which the review box uses to follow its own height.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+} as unknown as typeof ResizeObserver;
+
 const tom = { uid: "u1", name: "Tom Leon", email: "tom@example.com" };
 
 async function mountModal() {
@@ -154,6 +159,15 @@ describe("CreateReviewModal posting", () => {
     await flushPromises();
 
     expect(JSON.parse(bodies[1]).show_post_date).toBe(true);
+  });
+
+  it("cheers the reviewer on when they choose to show the date", async () => {
+    const modal = await mountModal();
+    expect(modal.text()).not.toContain("Respect");
+
+    await modal.find("#showPostDate").setValue(true);
+
+    expect(modal.text()).toContain("Standing by your review. Respect 🫡");
   });
 
   it("keeps the date hidden when the box is left unticked", async () => {

@@ -31,6 +31,8 @@ export default definePreset(Aura, {
           hoverColor: "{surface.100}",
           activeColor: "{surface.200}",
         },
+        // One step lighter than Aura's near-black, so cream text in a field does not glare.
+        formField: { background: "{surface.900}" },
       },
     },
   },
@@ -48,6 +50,15 @@ export default definePreset(Aura, {
         background: "rgb(12 23 55 / 0.8)",
         shadow: "0 0 0 1px rgb(176 200 255 / 0.2)",
       },
+    },
+    // The review popup: a mid navy, easier on the eyes than the near-black the rest of the page sits on.
+    dialog: {
+      root: { background: "{surface.800}" },
+    },
+    // The Ratings frame is only an outline: it takes the colour of whatever it sits on.
+    fieldset: {
+      root: { background: "transparent" },
+      legend: { background: "transparent" },
     },
     // Aura's red and blue message text is too dim to read on navy; one shade lighter is not.
     message: {
