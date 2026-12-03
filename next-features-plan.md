@@ -123,13 +123,13 @@ Not in this plan, on purpose: pre-rendering for SEO (Phase 4, item 6); property-
 **Outcome:** a visitor can press "Post review" without an account; they get a Google popup inside the modal, the form keeps what they typed, and after the popup the same click posts.
 
 ### One-time setup (must be done before any of this runs)
-- [ ] Google Cloud console → APIs & Services → Credentials → OAuth client ID, type **Web**. Authorised JavaScript origins: `http://localhost:5173` and the production frontend URL. Copy the client ID. (A client secret is not needed for this flow.)
-- [ ] Decide the cookie question (Open question 1 below): same-site domain, or cross-site cookie.
+- [x] Google Cloud console → APIs & Services → Credentials → OAuth client ID, type **Web**. Authorised JavaScript origins: `http://localhost:5173` and the production frontend URL. Copy the client ID. (A client secret is not needed for this flow.) Done; checked 2026-12-03: Google serves the button for `https://apartment-review.pages.dev`.
+- [x] Decide the cookie question (Open question 1 below): same-site domain, or cross-site cookie. Decided 2026-11-29: API calls go through the frontend's own address ([[[path]].js](apartment-review-vue/functions/api/[[path]].js)), so the cookie stays same-site.
 
 ### Backend
 - [x] `uv add "google-auth[requests]" itsdangerous` (`SessionMiddleware` needs `itsdangerous` to sign the cookie; `requests` is only an extra of `google-auth` and the verifier's transport needs it). Done 2026-11-27.
 - [x] `config.py`: read `GOOGLE_CLIENT_ID`, `SESSION_SECRET` and `SESSION_HTTPS_ONLY` from the environment. Unset: sign-in answers 503; a new random secret each start (cookies can never be forged, logins just stop surviving a restart); no `Secure` flag on the cookie. Done 2026-11-27.
-- [ ] ⚠️ BLOCKING for deploy: add `GOOGLE_CLIENT_ID`, `SESSION_SECRET` and `SESSION_HTTPS_ONLY=true` to the DigitalOcean app's env list in [index.ts](infra/index.ts), the first two as Pulumi secrets; add `VITE_GOOGLE_CLIENT_ID` to the Cloudflare env.
+- [x] Add `GOOGLE_CLIENT_ID`, `SESSION_SECRET` and `SESSION_HTTPS_ONLY=true` to the DigitalOcean app's env list in [index.ts](infra/index.ts#L113); add `VITE_GOOGLE_CLIENT_ID` to the Cloudflare env. Done in `010d576`; live since the owner's `pulumi up`.
 - [x] `User`: delete `password`; add `google_sub: str` (unique, indexed) — Google's permanent id for the account; emails can change, this can't. Delete `POST /user`, `UserCreate`, and their two tests. `email` is no longer unique: Google's guide says not to treat an email as the identifier.
 - [x] `verify_google_token` as a FastAPI dependency in `controllers/auth.py` (routes in `routers/auth.py`): reads `{"credential": ...}` through `GoogleCredential`, wraps `google.oauth2.id_token.verify_oauth2_token(credential, google.auth.transport.requests.Request(), GOOGLE_CLIENT_ID)`; 401 when Google rejects the token, 503 when no client ID is set. Tests swap it through the `google_accounts` fixture in `tests/conftest.py` (decision 13). Done 2026-11-27.
 - [x] `POST /auth/google` body `{ "credential": "<id token>" }` → verify → find user by `sub` or create one → `request.session["user_uid"] = str(user.uid)` → return `UserResponse`. Name falls back to the email when Google sends none; a repeat sign-in reuses the row and copies nothing over it. Done 2026-11-27.
@@ -143,7 +143,7 @@ Not in this plan, on purpose: pre-rendering for SEO (Phase 4, item 6); property-
 - [x] `App.vue`: a PrimeVue `Toolbar` header: site name left; right side either the Google button (`components/GoogleSignIn.vue`, rendered by `google.accounts.id.renderButton` into a `div`; says so when Google's script did not load) or "Hi <first name>" + a "Sign out" `Button`. Done 2026-11-28.
 - [x] Modal gate: on "Post review", if `auth.user` is null, show a `Message` "Sign in to post. Your name is never shown with your review." with the Google button under it; the form keeps its values. When `auth.user` becomes set the message goes and the next click submits. Done 2026-11-28.
 - [x] Vitest: 13 new tests (auth store 4, GoogleSignIn 3, App header 3, modal gate 3); `npm test` 31 passed, `npm run type-check` and `npm run build-only` clean (Node 22, per `.nvmrc`). Done 2026-11-28.
-- [ ] Unproven in a browser: the header button and the modal gate with a real Google account (`npm run dev` on :5173 against the Docker API on :8100).
+- [x] Proven with a real Google account on the deployed stack: the owner confirmed 2026-12-03 that sign-in works there.
 
 **How this connects:** Phase 1's "Review this apartment" button opens the modal; this phase makes the modal's "Post review" demand a login; Phase 3 makes that post actually save.
 
