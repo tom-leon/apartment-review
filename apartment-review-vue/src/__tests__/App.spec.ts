@@ -51,10 +51,15 @@ async function choose(app: MountedApp, choice: string) {
 }
 
 describe("App header", () => {
+  let quickSignInOffers = 0;
+
   beforeEach(() => {
+    quickSignInOffers = 0;
     vi.stubEnv("VITE_API_URL", "https://api.example.com");
     vi.stubGlobal("google", {
-      accounts: { id: { initialize: () => {}, renderButton: () => {} } },
+      accounts: {
+        id: { initialize: () => {}, renderButton: () => {}, prompt: () => quickSignInOffers++ },
+      },
     });
   });
 
@@ -71,6 +76,7 @@ describe("App header", () => {
     expect(requests).toContainEqual({ url: "https://api.example.com/auth/me", method: "GET" });
     expect(app.find("header").text()).toContain("Hi Tom");
     expect(app.find(".google-button").exists()).toBe(false);
+    expect(quickSignInOffers).toBe(0);
   });
 
   it("shows the Google button when nobody is signed in", async () => {
@@ -80,6 +86,14 @@ describe("App header", () => {
 
     expect(app.find(".google-button").exists()).toBe(true);
     expect(app.find("header").text()).not.toContain("Hi ");
+  });
+
+  it("offers Google's quick sign-in card when nobody is signed in", async () => {
+    apiAnswers({ status: 401, body: { detail: "Sign in first" } });
+
+    await mountApp();
+
+    expect(quickSignInOffers).toBe(1);
   });
 
   it("signing out tells the server and brings the Google button back", async () => {

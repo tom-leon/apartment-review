@@ -25,6 +25,8 @@ declare const google: {
         parent: HTMLElement,
         options: { theme?: string; shape?: string; size?: string; text?: string },
       ): void;
+      /** Show Google's small "Continue as ..." card to a visitor already signed in to Google. */
+      prompt(): void;
     };
   };
 };

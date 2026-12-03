@@ -37,7 +37,11 @@ async function deleteAccount() {
   router.push("/");
 }
 
-onMounted(auth.fetchMe);
+onMounted(async () => {
+  await auth.fetchMe();
+  // Not signed in here but signed in to Google: Google's small corner card saves them the sign-in window.
+  if (!user.value && typeof google !== "undefined") google.accounts.id.prompt();
+});
 </script>
 
 <template>
