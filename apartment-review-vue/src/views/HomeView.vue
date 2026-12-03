@@ -1,10 +1,11 @@
 <template>
   <main>
-    <h1>Tell the next tenant what it’s really like.</h1>
+    <h1>Tell the next tenant <br />what it’s <span class="rainbow">really</span> like.</h1>
     <Button
       icon="pi pi-pencil"
       :label="hasDraft ? 'Keep writing your review' : 'Review an apartment'"
       size="large"
+      class="start"
       @click="showModal = true"
     />
     <Message v-if="posted" severity="success">
@@ -40,13 +41,13 @@ const RECENT_CARDS = 4;
 const store = useApartmentStore();
 const { recentApartments, error } = storeToRefs(store);
 const showModal = ref(false);
-const posted = ref(false);
 const reviewModal = useTemplateRef("reviewModal");
 // Checked only as the popup closes, so the button never changes its words in view.
 const hasDraft = ref(false);
 watch(showModal, (open) => {
   if (!open) hasDraft.value = Boolean(reviewModal.value?.hasDraft);
 });
+const posted = ref(false);
 
 onMounted(() => {
   store.fetchRecentApartments(RECENT_CARDS);
@@ -63,9 +64,31 @@ h1 {
   max-width: 14em;
   font-size: clamp(2.25rem, 6vw, 3.75rem);
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.3;
+  letter-spacing: 0;
   margin-bottom: 2rem;
+}
+
+.rainbow {
+  /* The padding stops the slanted letters being cut off at the edges of the colours. */
+  padding: 0 0.08em;
+  font-family: Lobster, cursive;
+  font-size: 1.4em;
+  line-height: 1;
+  font-weight: 400;
+  background: linear-gradient(90deg, #ff5f6d, #ffb347, #ffe66d, #5ee27a, #4fc3f7, #b388ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.start {
+  padding: 1rem 1.75rem;
+  font-size: 1.375rem;
+}
+
+.start :deep(.p-button-icon) {
+  font-size: 1.25rem;
 }
 
 .p-message,

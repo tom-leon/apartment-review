@@ -33,7 +33,7 @@ function paint(brush: CanvasRenderingContext2D, sky: Sky) {
     const tailY = star.y - (star.speedY / speed) * tail;
 
     const streak = brush.createLinearGradient(star.x, star.y, tailX, tailY);
-    streak.addColorStop(0, `rgba(255, 255, 255, ${glow})`);
+    streak.addColorStop(0, `rgba(255, 243, 209, ${glow})`);
     streak.addColorStop(1, "rgba(190, 214, 255, 0)");
     brush.strokeStyle = streak;
     brush.lineWidth = 1 + 2 * star.brightness;
@@ -44,7 +44,7 @@ function paint(brush: CanvasRenderingContext2D, sky: Sky) {
 
     const radius = 2 + 7 * star.brightness ** 2;
     const head = brush.createRadialGradient(star.x, star.y, 0, star.x, star.y, radius);
-    head.addColorStop(0, `rgba(255, 255, 255, ${glow})`);
+    head.addColorStop(0, `rgba(255, 243, 209, ${glow})`);
     head.addColorStop(0.3, `rgba(226, 238, 255, ${0.6 * glow})`);
     head.addColorStop(1, "rgba(226, 238, 255, 0)");
     brush.fillStyle = head;

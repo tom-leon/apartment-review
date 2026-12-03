@@ -1,7 +1,7 @@
 import { definePreset, palette } from "@primevue/themes";
 import Aura from "@primevue/themes/aura";
 
-// Night sky: white buttons and white text on navy.
+// Night sky: cream buttons and cream text on navy.
 // Only the dark colours are set: main.ts switches them on with the "night" class that index.html puts on <html>.
 export default definePreset(Aura, {
   semantic: {
@@ -9,9 +9,9 @@ export default definePreset(Aura, {
     primary: palette("{surface}"),
     colorScheme: {
       dark: {
-        // Navy in place of Aura's grey. 950 = form fields, 900 = the review popup and dropdown list, 0 = white text.
+        // Navy in place of Aura's grey. 950 = form fields, 900 = the review popup and dropdown list, 0 = cream text.
         surface: {
-          0: "#ffffff",
+          0: "#fff3d1",
           50: "#f5f7ff",
           100: "#e8edfb",
           200: "#d0d9f5",
@@ -24,12 +24,12 @@ export default definePreset(Aura, {
           900: "#0e1636",
           950: "#050a1f",
         },
-        // White button with navy text, a little dimmer when hovered or pressed.
+        // Cream button with navy text, a little dimmer when hovered or pressed.
         primary: {
           color: "{surface.0}",
           contrastColor: "{surface.950}",
-          hoverColor: "{surface.100}",
-          activeColor: "{surface.200}",
+          hoverColor: "#f2e4bb",
+          activeColor: "#e4d4a6",
         },
         // One step lighter than Aura's near-black, so cream text in a field does not glare.
         formField: { background: "{surface.900}" },
