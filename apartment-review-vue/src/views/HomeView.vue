@@ -1,10 +1,6 @@
 <template>
   <main>
     <h1>Tell the next tenant what it’s really like.</h1>
-    <p class="lead">
-      Rate the landlord, location, condition and noise of a place you’ve
-      rented. Leave out your unit number to stay anonymous.
-    </p>
     <Button
       icon="pi pi-pencil"
       label="Review an apartment"
@@ -63,12 +59,7 @@ h1 {
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
-}
-
-.lead {
-  max-width: 34em;
-  margin: 1.25rem 0 2rem;
-  font-size: 1.125rem;
+  margin-bottom: 2rem;
 }
 
 .p-message,
