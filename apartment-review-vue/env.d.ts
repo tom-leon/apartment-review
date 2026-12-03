@@ -21,7 +21,10 @@ declare const google: {
   accounts: {
     id: {
       initialize(config: GoogleIdConfig): void;
-      renderButton(parent: HTMLElement, options: { theme?: string; size?: string }): void;
+      renderButton(
+        parent: HTMLElement,
+        options: { theme?: string; shape?: string; size?: string; text?: string },
+      ): void;
     };
   };
 };

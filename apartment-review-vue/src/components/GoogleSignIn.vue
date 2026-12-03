@@ -18,7 +18,12 @@ onMounted(() => {
     client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "",
     callback: ({ credential }) => auth.loginWithGoogle(credential),
   });
-  google.accounts.id.renderButton(button.value, { theme: "outline", size: "large" });
+  google.accounts.id.renderButton(button.value, {
+    theme: "filled_black",
+    shape: "pill",
+    size: "medium",
+    text: "signin",
+  });
 });
 </script>
 
