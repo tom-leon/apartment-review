@@ -140,6 +140,10 @@ Mostly frontend work, since the backend is stage 4's function behind a second ro
 - **Photo checks** for photos on reviews (stage 5, item 8): the same API with the image attached, holding photos that show faces, documents, or a visible unit number.
 - **Semantic search** ("places near Newtown station with responsive landlords"): needs pgvector on Neon and an embedding per review. Only worth it with thousands of reviews.
 - **Translate a review on demand**, cached per language.
+- **Cloudflare keeps the home page's "recently reviewed" answer for a minute.** Most visitors then never reach the backend. Move up when traffic nears 10,000 visitors a day.
+  - Where: the pass-through file `apartment-review-vue/functions/api/[[path]].js`, using Cloudflare's Cache API, which works on `*.pages.dev`.
+  - Only `GET /apartments/recent`; never anything signed in.
+  - Cost: a new review takes up to a minute to show on the home page.
 
 ## Not on the roadmap, on purpose
 
