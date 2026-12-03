@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import Enum
 from returns.result import Failure, Result, Success
 from sqlalchemy.orm import Session
-from models import Review
+from models import Apartment, Review
 from schemas import ReviewCreate, ReviewUpdate
 from typing import Optional
 from uuid import UUID
@@ -55,6 +55,17 @@ def get_reviews_for_apartment(
         .filter(Review.apartment_uid == apartment_uid, Review.status == "published")
         .order_by(Review.created_at.desc())
         .limit(limit)
+        .all()
+    )
+
+
+def get_reviews_by_user(db: Session, user_uid: UUID) -> list[tuple[Review, str]]:
+    """Every review a user wrote, newest first, each with its apartment's address"""
+    return (
+        db.query(Review, Apartment.display_name)
+        .join(Apartment, Apartment.uid == Review.apartment_uid)
+        .filter(Review.user_uid == user_uid)
+        .order_by(Review.created_at.desc())
         .all()
     )
 

@@ -76,4 +76,29 @@ describe("auth store", () => {
     ]);
     expect(auth.user).toBeNull();
   });
+
+  it("deleting the account tells the server and forgets the user", async () => {
+    const auth = useAuthStore();
+    auth.user = tom;
+    const requests = apiAnswers(204, null);
+
+    await auth.deleteAccount();
+
+    expect(requests).toEqual([
+      {
+        url: "https://api.example.com/auth/me",
+        init: { method: "DELETE", credentials: "include" },
+      },
+    ]);
+    expect(auth.user).toBeNull();
+  });
+
+  it("keeps the user signed in when the account could not be deleted", async () => {
+    const auth = useAuthStore();
+    auth.user = tom;
+    apiAnswers(503, { detail: "Your account could not be deleted right now" });
+
+    await expect(auth.deleteAccount()).rejects.toThrow();
+    expect(auth.user).toEqual(tom);
+  });
 });

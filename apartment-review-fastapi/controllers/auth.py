@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from config import google_client_id
 from database import db_dependency
-from models import User
+from models import Review, User
 from schemas import GoogleCredential
 
 logger = logging.getLogger(__name__)
@@ -67,6 +67,14 @@ def find_or_create_user(db: Session, claims: dict) -> User:
         db.commit()
         db.refresh(user)
     return user
+
+
+@safe(exceptions=(SQLAlchemyError,))
+def delete_account(db: Session, user: User) -> None:
+    """Delete a user and every review they wrote, for good"""
+    db.query(Review).filter(Review.user_uid == user.uid).delete()
+    db.delete(user)
+    db.commit()
 
 
 def current_user(request: Request, db: db_dependency) -> User:

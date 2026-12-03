@@ -423,3 +423,53 @@ def test_deleting_a_review_needs_sign_in(client, review, db):
 
     assert response.status_code == 401
     assert db.query(Review).count() == 1
+
+
+def test_tenant_sees_the_reviews_they_wrote_with_each_address(as_tenant, review):
+    response = as_tenant.get("/reviews/mine")
+
+    assert response.status_code == 200
+    [mine] = response.json()
+    assert mine["uid"] == str(review.uid)
+    assert mine["address"] == "1 Test St, Sydney, Australia"
+    assert mine["content"] == "Quiet street, slow repairs."
+    assert mine["landlord_rating"] == 40
+
+
+def test_tenant_does_not_see_reviews_someone_else_wrote(as_other_tenant, review):
+    response = as_other_tenant.get("/reviews/mine")
+
+    assert response.json() == []
+
+
+def test_seeing_your_own_reviews_needs_sign_in(client, review):
+    assert client.get("/reviews/mine").status_code == 401
+
+
+def test_deleting_your_account_removes_you_and_your_reviews(as_tenant, review, db):
+    response = as_tenant.delete("/auth/me")
+
+    assert response.status_code == 204
+    assert db.query(User).count() == 0
+    assert db.query(Review).count() == 0
+
+
+def test_deleting_your_account_leaves_other_peoples_reviews(
+    as_other_tenant, review, tenant, db
+):
+    as_other_tenant.delete("/auth/me")
+
+    assert db.query(User).one().uid == tenant.uid
+    assert db.query(Review).one().uid == review.uid
+
+
+def test_after_deleting_your_account_you_are_no_longer_signed_in(as_tenant):
+    as_tenant.delete("/auth/me")
+
+    assert as_tenant.get("/auth/me").status_code == 401
+    assert "session" not in as_tenant.cookies
+
+
+def test_deleting_an_account_needs_sign_in(client, tenant, db):
+    assert client.delete("/auth/me").status_code == 401
+    assert db.query(User).count() == 1

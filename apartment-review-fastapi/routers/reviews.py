@@ -7,11 +7,12 @@ from returns.result import Failure, Success
 from controllers.auth import current_user
 from database import db_dependency
 from models import User
-from schemas import ReviewCreate, ReviewResponse, ReviewUpdate
+from schemas import MyReviewResponse, ReviewCreate, ReviewResponse, ReviewUpdate
 from controllers.reviews import (
     ReviewError,
     create_review,
     delete_own_review,
+    get_reviews_by_user,
     get_reviews_for_apartment,
     update_own_review,
 )
@@ -62,6 +63,17 @@ async def apartment_reviews(apartment_uid: UUID, db: db_dependency):
             return reviews
         case Failure(error):
             raise review_http_error(error)
+
+
+@router.get("/reviews/mine", response_model=list[MyReviewResponse])
+async def my_reviews(user: signed_in_user, db: db_dependency):
+    """Your own reviews, newest first, each with the address it is about"""
+    return [
+        MyReviewResponse(
+            **ReviewResponse.model_validate(review).model_dump(), address=address
+        )
+        for review, address in get_reviews_by_user(db, user.uid)
+    ]
 
 
 @router.put("/reviews/{review_uid}", response_model=ReviewResponse)

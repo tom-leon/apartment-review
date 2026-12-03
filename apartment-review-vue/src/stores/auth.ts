@@ -34,5 +34,15 @@ export const useAuthStore = defineStore("auth", () => {
     user.value = null;
   }
 
-  return { user, fetchMe, loginWithGoogle, logout };
+  /** Delete the account and every review it wrote, for good. */
+  async function deleteAccount() {
+    const response = await fetch(apiUrl("/auth/me"), {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (!response.ok) throw new Error("Your account could not be deleted.");
+    user.value = null;
+  }
+
+  return { user, fetchMe, loginWithGoogle, logout, deleteAccount };
 });

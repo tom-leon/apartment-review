@@ -117,6 +117,12 @@ class ReviewResponse(BaseModel):
         from_attributes = True
 
 
+class MyReviewResponse(ReviewResponse):
+    """Schema for one of the signed-in user's own reviews, with its address"""
+
+    address: str
+
+
 class GoogleCredential(BaseModel):
     """Schema for signing in: the ID token Google's sign-in button hands the frontend"""
 

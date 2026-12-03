@@ -12,6 +12,7 @@ function apiAnswers(me: { status: number; body: unknown }) {
   const requests: { url: string; method: string }[] = [];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     requests.push({ url, method: init?.method ?? "GET" });
+    if (init?.method === "DELETE") return new Response(null, { status: 204 });
     if (url.endsWith("/auth/me")) return new Response(JSON.stringify(me.body), me);
     if (url.endsWith("/auth/logout")) return new Response(null, { status: 204 });
     return new Response("[]", { status: 200 });
@@ -22,14 +23,31 @@ function apiAnswers(me: { status: number; body: unknown }) {
 async function mountApp() {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: "/", component: { template: "<div />" } }],
+    routes: [
+      { path: "/", component: { template: "<div />" } },
+      { path: "/my-reviews", component: { template: "<div />" } },
+    ],
   });
   // jsdom cannot paint, so the sky is left out here; NightSky.spec.ts covers it.
   const app = mount(App, {
-    global: { plugins: [createPinia(), PrimeVue, router], stubs: { NightSky: true } },
+    global: { plugins: [createPinia(), PrimeVue, router], stubs: { NightSky: true, teleport: true } },
   });
   await flushPromises();
   return app;
+}
+
+type MountedApp = Awaited<ReturnType<typeof mountApp>>;
+
+function button(app: MountedApp, label: string) {
+  return app.findAll("button").find((button) => button.text() === label)!;
+}
+
+/** Open the menu under the greeting and click one of its choices. */
+async function choose(app: MountedApp, choice: string) {
+  await button(app, "Hi Tom").trigger("click");
+  const item = app.findAll(".p-menu-item-link").find((link) => link.text() === choice)!;
+  await item.trigger("click");
+  await flushPromises();
 }
 
 describe("App header", () => {
@@ -45,14 +63,13 @@ describe("App header", () => {
     vi.unstubAllEnvs();
   });
 
-  it("greets the signed-in user by first name with a sign-out button", async () => {
+  it("greets the signed-in user by first name", async () => {
     const requests = apiAnswers({ status: 200, body: tom });
 
     const app = await mountApp();
 
     expect(requests).toContainEqual({ url: "https://api.example.com/auth/me", method: "GET" });
     expect(app.find("header").text()).toContain("Hi Tom");
-    expect(app.find("header button").text()).toBe("Sign out");
     expect(app.find(".google-button").exists()).toBe(false);
   });
 
@@ -69,13 +86,72 @@ describe("App header", () => {
     const requests = apiAnswers({ status: 200, body: tom });
     const app = await mountApp();
 
-    await app.find("header button").trigger("click");
-    await flushPromises();
+    await choose(app, "Sign out");
 
     expect(requests).toContainEqual({
       url: "https://api.example.com/auth/logout",
       method: "POST",
     });
     expect(app.find(".google-button").exists()).toBe(true);
+  });
+
+  it("clicking the greeting opens a menu of what the user can do", async () => {
+    apiAnswers({ status: 200, body: tom });
+    const app = await mountApp();
+
+    await button(app, "Hi Tom").trigger("click");
+
+    expect(app.findAll(".p-menu-item-link").map((link) => link.text())).toEqual([
+      "My reviews",
+      "Delete my account",
+      "Sign out",
+    ]);
+  });
+
+  it("choosing My reviews opens the My reviews page", async () => {
+    apiAnswers({ status: 200, body: tom });
+    const app = await mountApp();
+
+    await choose(app, "My reviews");
+
+    expect(app.vm.$route.path).toBe("/my-reviews");
+  });
+
+  it("choosing Delete my account asks first and deletes nothing yet", async () => {
+    const requests = apiAnswers({ status: 200, body: tom });
+    const app = await mountApp();
+
+    await choose(app, "Delete my account");
+
+    expect(app.text()).toContain("Delete your account and all your reviews?");
+    expect(requests.map((request) => request.method)).not.toContain("DELETE");
+  });
+
+  it("saying yes deletes the account and brings the Google button back", async () => {
+    const requests = apiAnswers({ status: 200, body: tom });
+    const app = await mountApp();
+    await choose(app, "Delete my account");
+
+    await button(app, "Delete").trigger("click");
+    await flushPromises();
+
+    expect(requests).toContainEqual({
+      url: "https://api.example.com/auth/me",
+      method: "DELETE",
+    });
+    expect(app.find(".google-button").exists()).toBe(true);
+    expect(app.vm.$route.path).toBe("/");
+  });
+
+  it("saying no keeps the account", async () => {
+    const requests = apiAnswers({ status: 200, body: tom });
+    const app = await mountApp();
+    await choose(app, "Delete my account");
+
+    await button(app, "Cancel").trigger("click");
+    await flushPromises();
+
+    expect(requests.map((request) => request.method)).not.toContain("DELETE");
+    expect(app.find("header").text()).toContain("Hi Tom");
   });
 });

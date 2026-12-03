@@ -4,7 +4,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from returns.result import Failure, Success
 
-from controllers.auth import current_user, find_or_create_user, verify_google_token
+from controllers.auth import (
+    current_user,
+    delete_account,
+    find_or_create_user,
+    verify_google_token,
+)
 from database import db_dependency
 from models import User
 from schemas import UserResponse
@@ -36,6 +41,21 @@ async def google_sign_in(
 async def me(user: Annotated[User, Depends(current_user)]):
     """The signed-in user, or 401."""
     return user
+
+
+@router.delete("/auth/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_me(
+    request: Request, user: Annotated[User, Depends(current_user)], db: db_dependency
+):
+    """Delete your account and every review you wrote, for good."""
+    match delete_account(db, user):
+        case Failure(error):
+            logger.error("Could not delete an account", exc_info=error)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Your account could not be deleted right now",
+            )
+    request.session.clear()
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
