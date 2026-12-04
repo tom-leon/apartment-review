@@ -24,13 +24,19 @@ describe("Night sky", () => {
     }
   });
 
-  it("always has a star falling, and never a crowd of them", () => {
+  it("a star falls now and then, with an empty sky in between", () => {
     const sky = createSky(1440, 900);
+    let framesWithAStar = 0;
+    let framesWithNone = 0;
 
     watch(sky, 60, () => {
-      expect(sky.falling.length).toBeGreaterThan(0);
-      expect(sky.falling.length).toBeLessThan(9);
+      expect(sky.falling.length).toBeLessThan(3);
+      if (sky.falling.length > 0) framesWithAStar += 1;
+      else framesWithNone += 1;
     });
+
+    expect(framesWithAStar).toBeGreaterThan(0);
+    expect(framesWithNone).toBeGreaterThan(0);
   });
 
   it("falling stars move down the sky", () => {
@@ -57,7 +63,7 @@ describe("Night sky", () => {
     const startingPoints = new Set<string>();
     const seen = new Set<object>();
 
-    watch(sky, 30, () => {
+    watch(sky, 300, () => {
       for (const star of sky.falling) {
         if (seen.has(star)) continue;
         seen.add(star);

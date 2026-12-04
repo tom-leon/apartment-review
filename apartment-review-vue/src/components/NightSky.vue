@@ -1,15 +1,18 @@
 <template>
-  <canvas ref="canvas" class="night-sky" aria-hidden="true"></canvas>
+  <!-- The still stars are painted once on their own sheet; only the falling stars' sheet is repainted. -->
+  <canvas ref="stillCanvas" class="night-sky" aria-hidden="true"></canvas>
+  <canvas ref="canvas" class="night-sky falling" aria-hidden="true"></canvas>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { advance, createSky, type Sky } from "@/nightSky";
 
+const stillCanvas = ref<HTMLCanvasElement>();
 const canvas = ref<HTMLCanvasElement>();
 let stopSky = () => {};
 
-function paint(brush: CanvasRenderingContext2D, sky: Sky) {
+function paintStill(brush: CanvasRenderingContext2D, sky: Sky) {
   brush.clearRect(0, 0, sky.width, sky.height);
 
   brush.fillStyle = "#dfe8ff";
@@ -20,6 +23,10 @@ function paint(brush: CanvasRenderingContext2D, sky: Sky) {
     brush.fill();
   }
   brush.globalAlpha = 1;
+}
+
+function paint(brush: CanvasRenderingContext2D, sky: Sky) {
+  brush.clearRect(0, 0, sky.width, sky.height);
 
   brush.lineCap = "round";
   for (const star of sky.falling) {
@@ -56,9 +63,11 @@ function paint(brush: CanvasRenderingContext2D, sky: Sky) {
 
 onMounted(() => {
   const sheet = canvas.value;
+  const stillSheet = stillCanvas.value;
   // No brush where nothing can be painted, such as the test browser.
   const brush = sheet?.getContext("2d");
-  if (!sheet || !brush) return;
+  const stillBrush = stillSheet?.getContext("2d");
+  if (!sheet || !brush || !stillSheet || !stillBrush) return;
 
   const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let sky = createSky(0, 0);
@@ -71,18 +80,23 @@ onMounted(() => {
     if (sky.width === width && sky.height === height) return;
     // Sharp on dense screens, capped at 2 so a phone does not paint four times the pixels it needs.
     const sharpness = Math.min(window.devicePixelRatio || 1, 2);
-    sheet.width = width * sharpness;
-    sheet.height = height * sharpness;
-    brush.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+    for (const each of [brush, stillBrush]) {
+      each.canvas.width = width * sharpness;
+      each.canvas.height = height * sharpness;
+      each.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+    }
     sky = createSky(width, height);
+    paintStill(stillBrush, sky);
     paint(brush, sky);
   };
 
   const drawFrame = (now: number) => {
     // At most 50 ms per frame, so stars do not leap after the tab was in the background.
+    const wasFalling = sky.falling.length > 0;
     advance(sky, Math.min((now - lastFrameAt) / 1000, 0.05));
     lastFrameAt = now;
-    paint(brush, sky);
+    // Nothing to repaint while the sky is empty; one last paint wipes the star that just burned out.
+    if (wasFalling || sky.falling.length > 0) paint(brush, sky);
     frame = requestAnimationFrame(drawFrame);
   };
 
@@ -124,5 +138,9 @@ onBeforeUnmount(() => stopSky());
   background:
     radial-gradient(120% 70% at 50% 112%, rgb(46 92 168 / 0.5), transparent 62%),
     linear-gradient(180deg, #040818 0%, #081330 34%, #0d2150 68%, #153466 100%);
+}
+
+.falling {
+  background: none;
 }
 </style>

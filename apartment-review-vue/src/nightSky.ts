@@ -83,11 +83,11 @@ export function advance(sky: Sky, seconds: number) {
   );
 
   sky.nextStarIn -= seconds;
-  // Never an empty sky: when the last star is gone the next one comes at once.
-  if (sky.nextStarIn <= 0 || sky.falling.length === 0) {
+  if (sky.nextStarIn <= 0) {
     sky.falling.push(createFallingStar(sky));
     // A phone has less sky than a computer screen, so its stars come up to twice as far apart.
     const pace = clamp(Math.sqrt((1440 * 900) / (sky.width * sky.height)), 1, 2);
-    sky.nextStarIn = between(0.35, 1.1) * pace;
+    // Far enough apart that the sky is often empty between two stars.
+    sky.nextStarIn = between(1.5, 4.5) * pace;
   }
 }
