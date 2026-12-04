@@ -1,13 +1,15 @@
 <template>
   <main>
     <h1>Tell the next tenant <br />what it’s <span class="rainbow">really</span> like.</h1>
-    <Button
-      icon="pi pi-pencil"
-      :label="hasDraft ? 'Keep writing your review' : 'Review an apartment'"
-      size="large"
-      class="start"
-      @click="showModal = true"
-    />
+    <div class="start-glow">
+      <Button
+        icon="pi pi-pencil"
+        :label="hasDraft ? 'Keep writing your review' : 'Review an apartment'"
+        size="large"
+        class="start"
+        @click="showModal = true"
+      />
+    </div>
     <Message v-if="posted" severity="success">
       Thanks. Your review is live.
     </Message>
@@ -104,11 +106,50 @@ h1 {
   color: transparent;
 }
 
-.start {
-  display: flex;
+.start-glow {
+  --rainbow: linear-gradient(90deg, #ff5f6d, #ffb347, #ffe66d, #5ee27a, #4fc3f7, #b388ff);
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
   margin-inline: auto;
-  padding: 1rem 1.75rem;
+  transition: transform 0.2s;
+}
+
+/* The colours of "really" as a soft glow behind the button, brighter when the pointer is on it. */
+.start-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0.25rem;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--rainbow);
+  filter: blur(1.25rem);
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.start-glow:hover {
+  transform: scale(1.04);
+}
+
+.start-glow:hover::before {
+  opacity: 1;
+}
+
+.start,
+.start:not(:disabled):hover {
+  padding: 1rem 2.25rem;
+  /* A thin ring in the same colours around the cream. */
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--p-button-primary-background), var(--p-button-primary-background)) padding-box,
+    var(--rainbow) border-box;
   font-size: 1.375rem;
+}
+
+.start :deep(.p-button-label) {
+  font-weight: 600;
 }
 
 .start :deep(.p-button-icon) {
