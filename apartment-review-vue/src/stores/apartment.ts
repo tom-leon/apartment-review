@@ -31,6 +31,9 @@ export interface RecentApartment {
 export const useApartmentStore = defineStore("apartment", () => {
   const apartments = ref<Apartment[]>([]);
   const recentApartments = ref<RecentApartment[]>([]);
+  /** The reviewed places the last search found; null while nothing is searched for. */
+  const searchResults = ref<RecentApartment[] | null>(null);
+  const searchedFor = ref("");
   const loading = ref(false);
   const error = ref<string | null>(null);
 
@@ -46,6 +49,24 @@ export const useApartmentStore = defineStore("apartment", () => {
     } finally {
       loading.value = false;
     }
+  }
+
+  async function searchApartments(text: string, limit: number) {
+    error.value = null;
+    try {
+      const response = await fetch(
+        apiUrl(`/apartments/search?q=${encodeURIComponent(text)}&limit=${limit}`),
+      );
+      if (!response.ok) throw new Error("Search is not working right now");
+      searchResults.value = await response.json();
+      searchedFor.value = text;
+    } catch (e) {
+      error.value = e instanceof Error ? e.message : "Unknown error";
+    }
+  }
+
+  function clearSearch() {
+    searchResults.value = null;
   }
 
   async function fetchApartments() {
@@ -92,9 +113,13 @@ export const useApartmentStore = defineStore("apartment", () => {
   return {
     apartments,
     recentApartments,
+    searchResults,
+    searchedFor,
     loading,
     error,
     fetchRecentApartments,
+    searchApartments,
+    clearSearch,
     fetchApartments,
     createApartment,
     getApartmentById,

@@ -1,8 +1,9 @@
 @import './base.css';
 
 #app {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: clamp(2.5rem, 10vw, 7rem) 1rem 4rem;
+  /* The gap between the sides of the window and the page content. */
+  --side: clamp(1rem, 4vw, 3rem);
+  position: relative;
+  /* The top gap grows with the height of the window and always clears the account button. */
+  padding: clamp(4.5rem, 12vh, 8rem) var(--side) 4rem;
 }
-

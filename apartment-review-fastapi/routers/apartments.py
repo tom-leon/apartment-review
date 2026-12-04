@@ -5,7 +5,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from returns.result import Failure, Success
 
 from config import google_maps_api_key
-from controllers.apartments import get_or_create_apartment, recently_reviewed_apartments
+from controllers.apartments import (
+    address_words,
+    get_or_create_apartment,
+    recently_reviewed_apartments,
+)
 from database import db_dependency
 from models import Apartment
 from schemas import (
@@ -59,4 +63,26 @@ async def recent_apartments(
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Reviews are unavailable right now",
+            )
+
+
+@router.get("/apartments/search", response_model=list[RecentApartmentResponse])
+async def search_apartments(
+    db: db_dependency,
+    maps_api_key: Annotated[Optional[str], Depends(get_maps_api_key)],
+    q: Annotated[str, Query(max_length=200)],
+    limit: Annotated[int, Query(ge=1, le=20)] = 8,
+):
+    """Reviewed apartments whose address holds every typed word, for the search bar."""
+    words = address_words(q)
+    if not words:
+        return []
+    match recently_reviewed_apartments(db, limit, maps_api_key, words):
+        case Success(apartments):
+            return apartments
+        case Failure(error):
+            logger.error("Could not search reviewed apartments", exc_info=error)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Search is unavailable right now",
             )

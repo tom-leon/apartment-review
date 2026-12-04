@@ -11,11 +11,16 @@
     <Message v-if="posted" severity="success">
       Thanks. Your review is live.
     </Message>
+    <SearchBar class="search" @search="search" @ask="asked = true" @clear="clearSearch" />
     <Message v-if="error" severity="error">{{ error }}</Message>
-    <section v-if="recentApartments.length" aria-labelledby="recent-heading">
-      <h2 id="recent-heading">Recently reviewed</h2>
+    <Message v-if="asked" severity="info">AI answers are coming soon.</Message>
+    <section v-if="searchResults || recentApartments.length" aria-labelledby="places-heading">
+      <h2 id="places-heading">
+        {{ searchResults ? `Results for “${searchedFor}”` : "Recently reviewed" }}
+      </h2>
+      <p v-if="searchResults?.length === 0">No reviewed places match.</p>
       <ul class="cards">
-        <li v-for="apartment in recentApartments" :key="apartment.uid">
+        <li v-for="apartment in searchResults ?? recentApartments" :key="apartment.uid">
           <ApartmentCard :apartment="apartment" />
         </li>
       </ul>
@@ -33,13 +38,18 @@ import Button from "primevue/button";
 import Message from "primevue/message";
 import ApartmentCard from "@/components/ApartmentCard.vue";
 import CreateReviewModal from "@/components/CreateReviewModal.vue";
+import SearchBar from "@/components/SearchBar.vue";
 
 // One row of cards on a computer. Each card with a photo is one counted request
 // to Google per visitor, so this number is also what the photo allowance is spent on.
 const RECENT_CARDS = 4;
+// Two rows at most for what a search finds, for the same reason.
+const SEARCH_CARDS = 8;
 
 const store = useApartmentStore();
-const { recentApartments, error } = storeToRefs(store);
+const { recentApartments, searchResults, searchedFor, error } = storeToRefs(store);
+// AI answers are not built yet: a question only brings up a note saying so.
+const asked = ref(false);
 const showModal = ref(false);
 const reviewModal = useTemplateRef("reviewModal");
 // Checked only as the popup closes, so the button never changes its words in view.
@@ -57,12 +67,24 @@ function showPostedReview() {
   posted.value = true;
   store.fetchRecentApartments(RECENT_CARDS);
 }
+
+function search(text: string) {
+  asked.value = false;
+  store.searchApartments(text, SEARCH_CARDS);
+}
+
+function clearSearch() {
+  asked.value = false;
+  store.clearSearch();
+}
 </script>
 
 <style scoped>
 h1 {
   max-width: 14em;
-  font-size: clamp(2.25rem, 6vw, 3.75rem);
+  margin-inline: auto;
+  text-align: center;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: 0;
@@ -83,6 +105,8 @@ h1 {
 }
 
 .start {
+  display: flex;
+  margin-inline: auto;
   padding: 1rem 1.75rem;
   font-size: 1.375rem;
 }
@@ -92,8 +116,20 @@ h1 {
 }
 
 .p-message,
-section {
+.search {
   margin-top: 3rem;
+  margin-inline: auto;
+}
+
+/* A note about the search sits close under the search bar. */
+.search ~ .p-message {
+  margin-top: 1.5rem;
+}
+
+/* As wide as four full-size cards, so the heading lines up with the first card. */
+section {
+  max-width: 99rem;
+  margin: 3rem auto 0;
 }
 
 h2 {
@@ -104,12 +140,18 @@ h2 {
   letter-spacing: -0.01em;
 }
 
-/* Four across at full width, fewer as the window narrows, one per row on a phone. */
+/* The cards share the row and widen with the window up to a limit, then sit in the middle. One per row on a phone. */
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1rem;
   padding: 0;
   list-style: none;
+}
+
+.cards li {
+  flex: 1 1 13rem;
+  max-width: 24rem;
 }
 </style>

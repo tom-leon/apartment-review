@@ -80,10 +80,9 @@ onMounted(async () => {
 
 <style scoped>
 header {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  margin-bottom: 2rem;
+  position: absolute;
+  top: 1rem;
+  right: var(--side);
 }
 
 .account {

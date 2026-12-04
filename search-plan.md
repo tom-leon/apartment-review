@@ -13,6 +13,13 @@
 - Everything below this section is drawn for the recommended answers.
 - 🔲 = waiting for an answer · ✅ = answered.
 
+> [!WARNING]
+> **2026-12-03: a search bar was asked for ahead of these decisions, and is built outside the task list below.**
+> - Said by the owner: one search bar for addresses, with a switch in it that turns on AI mode. Its look was left to the builder.
+> - Built in its smallest form, not committed: the bar on the home page, `GET /apartments/search`, what it finds shown as cards in place of "Recently reviewed".
+> - Not built: the suggestion list, the results page, the place page, the box in the top bar, AI answers.
+> - Decisions 1 to 6 are still unanswered. Tasks 1, 5 and 6 must be cut again against what now exists before anyone builds them.
+
 ### 🔲 1. What can be typed into the box?
 
 - **Recommended:** an address, a street, a suburb or a postcode, all in the one box.
@@ -114,6 +121,9 @@ STEPS       🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜   7 
 - ✅ 2026-11-29: decision 7 answered by the owner. Task 0 added for it.
 - ✅ 2026-11-30: Task 0 built and checked on the local site (steps 1 to 6).
 - ✅ 2026-11-30: Task 0 committed (`df1664c`), pushed and live. The live server's review answer has `posted_on` and no times.
+- 🟡 2026-12-03: a search bar with an AI switch is on the home page, not committed. It sits outside Tasks 1 to 6 (see the box under *Decide first*).
+  - Finds reviewed places by address, street, suburb or postcode, on Enter or the button.
+  - The AI switch changes the look only. A question gets the note "AI answers are coming soon."
 
 **🔴 Next: answer the six open decisions under *Decide first*.**
 

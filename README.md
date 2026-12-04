@@ -9,7 +9,8 @@ Rate the landlord, location, condition and noise of a place you've rented, so th
 Early. Both halves exist and are tested. The home page reads from the API; posting a review is not wired up yet.
 
 - **Frontend:** home page with "Recently reviewed" cards (street photo, score out of 100, newest review) and the "Review an apartment" dialog: address search via OpenStreetMap, optional unit number, four 0–100 ratings, free text.
-- **Backend:** `GET /apartments/recent` (what the cards show), `POST /apartments/from-osm`, posting, reading, editing and deleting reviews (`/reviews`, `/apartments/{uid}/reviews`), Google sign-in (`/auth/...`) and a `GET /` health check over Postgres.
+  - A search bar finds reviewed places by address, street, suburb or postcode. Its AI switch only changes the look so far: AI answers are not built.
+- **Backend:** `GET /apartments/recent` (what the cards show), `GET /apartments/search` (what the search bar finds), `POST /apartments/from-osm`, posting, reading, editing and deleting reviews (`/reviews`, `/apartments/{uid}/reviews`), Google sign-in (`/auth/...`) and a `GET /` health check over Postgres.
 - **CI:** every push runs lint, tests and a Docker build for both halves (GitHub Actions).
 - **Next:** deploy, then public apartment pages, Google sign-in, posting, and AI screening of every review for spam, abuse, defamation and leaked personal details before it goes live.
 

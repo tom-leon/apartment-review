@@ -1,11 +1,12 @@
+import re
 from returns.result import safe
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from models import Apartment, Review
 from controllers.photos import street_view_photo_url
 from schemas import OSMAddressData, RecentApartmentResponse
-from typing import Optional, Tuple
+from typing import Optional, Sequence, Tuple
 from uuid import UUID
 
 
@@ -106,13 +107,50 @@ def _overall_score(rating_averages: list) -> Optional[int]:
     return round(sum(given) / len(given)) if given else None
 
 
+# Short forms people type for a longer word in a saved address. Only the ones that
+# are not already part of their full word: "st" is in "Street", "vic" in "Victoria".
+_FULL_WORDS = {
+    "rd": "road",
+    "pde": "parade",
+    "hwy": "highway",
+    "tce": "terrace",
+    "ct": "court",
+    "ln": "lane",
+    "blvd": "boulevard",
+    "mt": "mount",
+    "nsw": "new south wales",
+    "qld": "queensland",
+    "wa": "western australia",
+    "sa": "south australia",
+    "act": "australian capital territory",
+    "nt": "northern territory",
+}
+
+
+def address_words(typed: str) -> list[str]:
+    """
+    The words to look for in saved addresses: lower case, letters and digits only.
+
+    A unit number in front of the street number is left out: "5/12" gives "12".
+    """
+    parts = re.findall(r"[a-z0-9/]+", typed.lower())
+    return [word for word in (part.rsplit("/")[-1] for part in parts) if word]
+
+
+def _in_address(word: str):
+    """Addresses that hold the word as typed, or the full word it is short for."""
+    spellings = {word, _FULL_WORDS.get(word, word)}
+    return or_(*(Apartment.display_name.icontains(spelling) for spelling in spellings))
+
+
 @safe(exceptions=(SQLAlchemyError,))
 def recently_reviewed_apartments(
-    db: Session, limit: int, maps_api_key: Optional[str]
+    db: Session, limit: int, maps_api_key: Optional[str], words: Sequence[str] = ()
 ) -> list[RecentApartmentResponse]:
     """
     Apartments with a published review, most recently reviewed first.
 
+    With words, only the apartments whose saved address holds every word.
     Counts, scores and the quoted text come from published reviews only.
     Returns Success(list), or Failure(error) when the database can't be read.
     """
@@ -136,7 +174,7 @@ def recently_reviewed_apartments(
             func.avg(Review.quietness_rating),
         )
         .join(Review, Review.apartment_uid == Apartment.uid)
-        .filter(published)
+        .filter(published, *(_in_address(word) for word in words))
         .group_by(Apartment.uid)
         .order_by(func.max(Review.created_at).desc())
         .limit(limit)
