@@ -85,6 +85,8 @@ pulumi stack output databaseConnectionString --show-secrets  # Neon connection s
 - **`GOOGLE_CLIENT_ID`**, **`SESSION_SECRET`** and **`SESSION_HTTPS_ONLY`** on the DigitalOcean
   app, and **`VITE_GOOGLE_CLIENT_ID`** on Pages, turn on Google sign-in. Set the secret once:
   `pulumi config set --secret sessionSecret "$(openssl rand -hex 32)"`.
+- **`GOOGLE_MAPS_API_KEY`** on the DigitalOcean app turns on the street photos on the cards.
+  Optional: `pulumi config set --secret googleMapsApiKey <key>`. Not set = no photos.
 - **`CORS_ORIGINS`** is set on the DigitalOcean app to `https://apartment-review.pages.dev`,
   derived from the Pages project name rather than read off the Pages resource (which would be
   a cycle: the Pages build needs the backend URL, the backend needs the Pages origin). Preview

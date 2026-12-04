@@ -38,6 +38,10 @@ const googleClientId =
   cfg.get("googleClientId") ??
   "738679012222-d54g89koljqjr86imr0b72di7d3m0jha.apps.googleusercontent.com";
 
+// Google Maps Platform key for the street photos on the cards. Unset = no photos.
+//   pulumi config set --secret googleMapsApiKey <key>
+const googleMapsApiKey = cfg.getSecret("googleMapsApiKey");
+
 // =================================================================================
 // 1. Neon — managed Postgres
 // =================================================================================
@@ -122,6 +126,15 @@ const backendApp = new digitalocean.App("apartment-review-backend", {
             key: "SESSION_HTTPS_ONLY",
             value: "true",
           },
+          ...(googleMapsApiKey
+            ? [
+                {
+                  key: "GOOGLE_MAPS_API_KEY",
+                  value: googleMapsApiKey,
+                  type: "SECRET",
+                },
+              ]
+            : []),
         ],
         healthCheck: {
           httpPath: "/",
