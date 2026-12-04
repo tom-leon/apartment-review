@@ -1,0 +1,71 @@
+import pytest
+
+import main
+from models import Apartment, Review, User
+from tests.test_auth import sign_in
+
+
+@pytest.fixture(autouse=True)
+def admin_page_reads_the_test_database(monkeypatch, testing_session):
+    monkeypatch.setattr(
+        main.admin.authentication_backend, "session_maker", testing_session
+    )
+    for view in main.admin.views:
+        monkeypatch.setattr(type(view), "session_maker", testing_session)
+
+
+def sign_in_as_admin(client, db, google_accounts):
+    sign_in(client, google_accounts)
+    db.query(User).one().is_admin = True
+    db.commit()
+
+
+def add_review(db, content):
+    apartment = Apartment(
+        city="Sydney", country="Australia", country_code="au", display_name="1 Test St"
+    )
+    db.add(apartment)
+    db.commit()
+    review = Review(
+        apartment_uid=apartment.uid, user_uid=db.query(User).one().uid, content=content
+    )
+    db.add(review)
+    db.commit()
+    return review
+
+
+def test_someone_who_is_not_signed_in_cannot_open_the_admin_page(client):
+    assert client.get("/admin/review/list").status_code == 403
+
+
+def test_a_signed_in_person_who_is_not_an_admin_cannot_open_the_admin_page(
+    client, google_accounts
+):
+    sign_in(client, google_accounts)
+
+    assert client.get("/admin/review/list").status_code == 403
+
+
+def test_a_new_person_is_not_an_admin(client, db, google_accounts):
+    sign_in(client, google_accounts)
+
+    assert db.query(User).one().is_admin is False
+
+
+def test_an_admin_sees_the_reviews_on_the_admin_page(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    add_review(db, "Mould in the bathroom")
+
+    response = client.get("/admin/review/list")
+
+    assert response.status_code == 200
+    assert "Mould in the bathroom" in response.text
+
+
+def test_an_admin_can_delete_a_review(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+
+    client.delete(f"/admin/review/delete?pks={review.uid}")
+
+    assert db.query(Review).count() == 0
