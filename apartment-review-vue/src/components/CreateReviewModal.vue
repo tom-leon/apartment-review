@@ -142,8 +142,12 @@ const error = ref("");
 // Set when "Post review" was pressed while signed out; the form keeps its values meanwhile.
 const askedToSignIn = ref(false);
 
-// True while something typed is waiting in the form, open or closed.
-const hasDraft = computed(() => Boolean(address.value || unitNumber.value || reviewText.value));
+// True while something typed or a moved score is waiting in the form, open or closed.
+const hasDraft = computed(
+  () =>
+    Boolean(address.value || unitNumber.value || reviewText.value) ||
+    [landlordRating, locationRating, conditionRating, quietnessRating].some((r) => r.value !== 50),
+);
 defineExpose({ hasDraft });
 
 // Score → hue on the colour wheel: red, orange, yellow, lime, green.

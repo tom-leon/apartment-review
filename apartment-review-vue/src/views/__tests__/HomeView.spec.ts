@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import PrimeVue from "primevue/config";
+import Slider from "primevue/slider";
 import HomeView from "../HomeView.vue";
 import CreateReviewModal from "@/components/CreateReviewModal.vue";
 import type { RecentApartment } from "@/stores/apartment";
@@ -110,6 +111,22 @@ describe("HomeView", () => {
     await home.find("button").trigger("click");
     await flushPromises();
     await home.find("#review").setValue("Great light, slow repairs.");
+    await home.findComponent(CreateReviewModal).setValue(false, "visible");
+    await flushPromises();
+
+    expect(home.find("button").text()).toBe("Keep writing your review");
+  });
+
+  it("offers to keep writing after the popup is closed with a score moved", async () => {
+    apiAnswers(200, []);
+    const home = mount(HomeView, {
+      global: { plugins: [createPinia(), PrimeVue], stubs: { teleport: true } },
+    });
+    await flushPromises();
+
+    await home.find("button").trigger("click");
+    await flushPromises();
+    await home.findComponent(Slider).vm.$emit("update:modelValue", 80);
     await home.findComponent(CreateReviewModal).setValue(false, "visible");
     await flushPromises();
 
