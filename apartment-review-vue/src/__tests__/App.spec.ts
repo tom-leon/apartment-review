@@ -4,6 +4,7 @@ import { createPinia } from "pinia";
 import { createMemoryHistory, createRouter } from "vue-router";
 import PrimeVue from "primevue/config";
 import App from "../App.vue";
+import SiteFooter from "@/components/SiteFooter.vue";
 
 const tom = { uid: "u1", name: "Tom Leon", email: "tom@example.com" };
 
@@ -29,8 +30,12 @@ async function mountApp() {
     ],
   });
   // jsdom cannot paint, so the sky is left out here; NightSky.spec.ts covers it.
+  // The footer's links lead to pages this small site does not have; SiteFooter.spec.ts covers them.
   const app = mount(App, {
-    global: { plugins: [createPinia(), PrimeVue, router], stubs: { NightSky: true, teleport: true } },
+    global: {
+      plugins: [createPinia(), PrimeVue, router],
+      stubs: { NightSky: true, SiteFooter: true, teleport: true },
+    },
   });
   await flushPromises();
   return app;
@@ -44,7 +49,7 @@ function button(app: MountedApp, label: string) {
 
 /** Open the menu under the greeting and click one of its choices. */
 async function choose(app: MountedApp, choice: string) {
-  await button(app, "Hi Tom").trigger("click");
+  await button(app, "G’day Tom").trigger("click");
   const item = app.findAll(".p-menu-item-link").find((link) => link.text() === choice)!;
   await item.trigger("click");
   await flushPromises();
@@ -74,7 +79,7 @@ describe("App header", () => {
     const app = await mountApp();
 
     expect(requests).toContainEqual({ url: "https://api.example.com/auth/me", method: "GET" });
-    expect(app.find("header").text()).toContain("Hi Tom");
+    expect(app.find("header").text()).toContain("G’day Tom");
     expect(app.find(".google-button").exists()).toBe(false);
     expect(quickSignInOffers).toBe(0);
   });
@@ -85,7 +90,7 @@ describe("App header", () => {
     const app = await mountApp();
 
     expect(app.find(".google-button").exists()).toBe(true);
-    expect(app.find("header").text()).not.toContain("Hi ");
+    expect(app.find("header").text()).not.toContain("G’day ");
   });
 
   it("offers Google's quick sign-in card when nobody is signed in", async () => {
@@ -113,7 +118,7 @@ describe("App header", () => {
     apiAnswers({ status: 200, body: tom });
     const app = await mountApp();
 
-    await button(app, "Hi Tom").trigger("click");
+    await button(app, "G’day Tom").trigger("click");
 
     expect(app.findAll(".p-menu-item-link").map((link) => link.text())).toEqual([
       "My reviews",
@@ -166,6 +171,14 @@ describe("App header", () => {
     await flushPromises();
 
     expect(requests.map((request) => request.method)).not.toContain("DELETE");
-    expect(app.find("header").text()).toContain("Hi Tom");
+    expect(app.find("header").text()).toContain("G’day Tom");
+  });
+
+  it("shows the footer under the page", async () => {
+    apiAnswers({ status: 401, body: { detail: "Sign in first" } });
+
+    const app = await mountApp();
+
+    expect(app.findComponent(SiteFooter).exists()).toBe(true);
   });
 });

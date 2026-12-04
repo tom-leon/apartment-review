@@ -10,8 +10,12 @@ html {
   background: #081330;
 }
 
+/* A link takes the colour of the text around it; the underline marks it. */
+a {
+  color: inherit;
+}
+
 body {
-  min-height: 100vh;
   color: var(--p-text-color);
   font-family: Figtree, system-ui, sans-serif;
   font-size: 16px;

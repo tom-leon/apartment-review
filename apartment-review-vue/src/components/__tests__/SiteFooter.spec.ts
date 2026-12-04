@@ -1,0 +1,81 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import PrimeVue from "primevue/config";
+import router from "@/router";
+import SiteFooter from "../SiteFooter.vue";
+
+enableAutoUnmount(afterEach);
+
+/** The footer under whichever page the address opens, the way App.vue shows it. */
+async function openSite(address: string) {
+  // Never "/": the home page needs the review data.
+  await router.push(address);
+  const site = mount(
+    { components: { SiteFooter }, template: "<RouterView /><SiteFooter />" },
+    { global: { plugins: [PrimeVue, router] } },
+  );
+  await flushPromises();
+  return site;
+}
+
+type OpenSite = Awaited<ReturnType<typeof openSite>>;
+
+async function press(site: OpenSite, link: string) {
+  await site
+    .findAll("footer nav a")
+    .find((found) => found.text() === link)!
+    .trigger("click");
+  await flushPromises();
+}
+
+describe("SiteFooter", () => {
+  // The test browser cannot scroll, and the site scrolls to the top of every page it opens.
+  let scrolledTo: unknown[] = [];
+
+  beforeEach(() => {
+    scrolledTo = [];
+    vi.stubGlobal("scrollTo", (...where: unknown[]) => scrolledTo.push(where));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("has links to About, Terms and Privacy, in that order", async () => {
+    const site = await openSite("/terms");
+
+    expect(site.findAll("footer nav a").map((link) => link.text())).toEqual([
+      "About",
+      "Terms",
+      "Privacy",
+    ]);
+  });
+
+  it("each link opens its own page", async () => {
+    const site = await openSite("/terms");
+
+    for (const page of ["About", "Privacy", "Terms"]) {
+      await press(site, page);
+
+      expect(site.find("h1").text()).toBe(page);
+    }
+  });
+
+  it("a page opened from the footer starts at its top", async () => {
+    const site = await openSite("/terms");
+    scrolledTo = [];
+
+    await press(site, "Privacy");
+
+    expect(scrolledTo).toEqual([[{ top: 0 }]]);
+  });
+
+  it("says the addresses come from OpenStreetMap, with a link to its copyright page", async () => {
+    const site = await openSite("/terms");
+
+    expect(site.find("footer p").text()).toBe("Addresses from OpenStreetMap");
+    expect(site.find("footer p a").attributes("href")).toBe(
+      "https://www.openstreetmap.org/copyright",
+    );
+  });
+});

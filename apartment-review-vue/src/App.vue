@@ -8,6 +8,7 @@ import Menu from "primevue/menu";
 import Message from "primevue/message";
 import GoogleSignIn from "@/components/GoogleSignIn.vue";
 import NightSky from "@/components/NightSky.vue";
+import SiteFooter from "@/components/SiteFooter.vue";
 import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
@@ -50,7 +51,7 @@ onMounted(async () => {
     <div class="account">
       <template v-if="user">
         <Button
-          :label="`Hi ${user.name.split(' ')[0]}`"
+          :label="`G’day ${user.name.split(' ')[0]}`"
           icon="pi pi-chevron-down"
           iconPos="right"
           severity="secondary"
@@ -64,6 +65,7 @@ onMounted(async () => {
     </div>
   </header>
   <RouterView />
+  <SiteFooter />
 
   <Dialog
     v-model:visible="askingToDelete"
