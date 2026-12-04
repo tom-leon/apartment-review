@@ -31,6 +31,22 @@ apartment-review-fastapi/    FastAPI app (main.py, models/, routers/, controller
 infra/                       Pulumi program that defines the three production services
 ```
 
+## CodeGraph
+
+This repo is set up for [CodeGraph](https://github.com/colbymchenry/codegraph), a local code graph that lets AI agents (Claude Code, Cursor, Codex) look up symbols, callers and the blast radius of a change instead of grepping file by file. It is the same tool the Josef repos use. Everything runs on your machine; the index in `.codegraph/` is not committed.
+
+One-time setup (needs Node 18+), which installs the CLI and wires its MCP server into your agent:
+
+```bash
+npx @colbymchenry/codegraph
+```
+
+Then build the index from the repo root, and restart your agent:
+
+```bash
+codegraph init
+```
+
 ## Run locally
 
 Needs Node 22 and Python 3.10 (or just Docker).
