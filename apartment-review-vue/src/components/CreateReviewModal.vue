@@ -20,22 +20,17 @@
         />
       </div>
 
-      <div class="anonymity">
+      <div class="field">
         <label for="unitNumber">Unit number (optional)</label>
-        <InputText
-          id="unitNumber"
-          v-model="unitNumber"
-          placeholder="e.g. 12A"
-          aria-describedby="unitNumber-help"
-        />
+        <InputText id="unitNumber" v-model="unitNumber" placeholder="e.g. 12A" />
+      </div>
+
+      <div class="field">
         <div class="check-row">
           <Checkbox v-model="showPostDate" inputId="showPostDate" binary />
           <label for="showPostDate">Share the date I posted this review</label>
         </div>
-        <Message id="unitNumber-help" size="small" severity="secondary" variant="simple">
-          Leave blank to stay anonymous 😉
-        </Message>
-        <Message v-if="showPostDate" class="date-caption" size="small" severity="secondary" variant="simple">
+        <Message v-if="showPostDate" size="small" severity="secondary" variant="simple">
           Standing by your review. Respect 🫡
         </Message>
       </div>
@@ -244,7 +239,7 @@ function resetForm() {
 async function searchAddress(event: { query: string }) {
   const query = event.query;
 
-  if (!query || query.length < 3) {
+  if (!query || query.length < 2) {
     filteredAddresses.value = [];
     return;
   }
@@ -291,42 +286,8 @@ label {
   font-weight: 600;
 }
 
-/* The two choices about staying anonymous share a line: a short unit box at the start, the date box at the end. */
-.anonymity {
-  display: grid;
-  grid-template-columns: 10rem 1fr auto;
-  gap: 0.5rem 1.5rem;
-  align-items: center;
-}
-
-.anonymity > label {
-  grid-column: 1 / -1;
-}
-
-.anonymity > #unitNumber-help {
-  grid-column: 1 / 3;
-}
-
-.anonymity > .check-row,
-.anonymity > .date-caption {
-  grid-column: 3;
-}
-
-@media (max-width: 640px) {
-  .anonymity {
-    grid-template-columns: 1fr;
-  }
-
-  .anonymity > #unitNumber-help {
-    grid-column: 1;
-  }
-
-  /* Keep the hint under the unit box it talks about. */
-  .anonymity > .check-row,
-  .anonymity > .date-caption {
-    grid-column: 1;
-    order: 1;
-  }
+#unitNumber {
+  width: 10rem;
 }
 
 .check-row {
