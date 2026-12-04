@@ -79,7 +79,7 @@ class ApartmentResponse(BaseModel):
 class ReviewUpdate(BaseModel):
     """Schema for replacing the text and ratings of a review"""
 
-    content: Optional[str] = None
+    content: Optional[str] = Field(default=None, max_length=2000)
 
     landlord_rating: Optional[int] = Field(default=None, ge=0, le=100)
     location_rating: Optional[int] = Field(default=None, ge=0, le=100)

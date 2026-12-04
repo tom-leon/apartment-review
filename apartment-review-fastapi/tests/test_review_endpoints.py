@@ -264,6 +264,20 @@ def test_a_review_with_a_rating_above_100_is_refused(as_tenant, apartment, db):
     assert db.query(Review).count() == 0
 
 
+def test_a_review_longer_than_2000_letters_is_refused(as_tenant, apartment, db):
+    response = post_review(as_tenant, apartment.uid, content="a" * 2001)
+
+    assert response.status_code == 422
+    assert db.query(Review).count() == 0
+
+
+def test_a_review_of_exactly_2000_letters_is_saved(as_tenant, apartment, db):
+    response = post_review(as_tenant, apartment.uid, content="a" * 2000)
+
+    assert response.status_code == 201
+    assert db.query(Review).count() == 1
+
+
 def test_visitor_reads_the_published_reviews_newest_first(
     client, apartment, review, other_tenant, db
 ):
@@ -356,6 +370,14 @@ def test_an_edit_with_a_rating_above_100_is_refused(as_tenant, review, db):
     db.refresh(review)
     assert review.content == "Quiet street, slow repairs."
     assert review.landlord_rating == 40
+
+
+def test_an_edit_longer_than_2000_letters_is_refused(as_tenant, review, db):
+    response = edit(as_tenant, review, {"content": "a" * 2001})
+
+    assert response.status_code == 422
+    db.refresh(review)
+    assert review.content == "Quiet street, slow repairs."
 
 
 def test_an_edited_review_stays_public(as_tenant, review):
