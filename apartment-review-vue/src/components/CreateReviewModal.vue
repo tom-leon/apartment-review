@@ -74,7 +74,6 @@
           v-model="reviewText"
           rows="5"
           maxlength="2000"
-          placeholder="What should the next tenant know?"
         />
       </div>
 
