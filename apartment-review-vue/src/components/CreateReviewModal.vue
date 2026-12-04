@@ -38,23 +38,31 @@
       <Fieldset legend="Ratings">
         <div class="rating-row" :style="{ '--score': scoreColor(landlordRating) }">
           <label for="landlordRating">Landlord</label>
-          <Slider v-model="landlordRating" :min="0" :max="100" :step="1" />
-          <InputNumber v-model="landlordRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Landlord score`" />
+          <div class="track">
+            <Slider v-model="landlordRating" :min="0" :max="100" :step="1" />
+            <InputNumber :style="{ left: `${landlordRating}%` }" v-model="landlordRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Landlord score`" />
+          </div>
         </div>
         <div class="rating-row" :style="{ '--score': scoreColor(locationRating) }">
           <label for="locationRating">Location</label>
-          <Slider v-model="locationRating" :min="0" :max="100" :step="1" />
-          <InputNumber v-model="locationRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Location score`" />
+          <div class="track">
+            <Slider v-model="locationRating" :min="0" :max="100" :step="1" />
+            <InputNumber :style="{ left: `${locationRating}%` }" v-model="locationRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Location score`" />
+          </div>
         </div>
         <div class="rating-row" :style="{ '--score': scoreColor(conditionRating) }">
           <label for="conditionRating">Condition</label>
-          <Slider v-model="conditionRating" :min="0" :max="100" :step="1" />
-          <InputNumber v-model="conditionRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Condition score`" />
+          <div class="track">
+            <Slider v-model="conditionRating" :min="0" :max="100" :step="1" />
+            <InputNumber :style="{ left: `${conditionRating}%` }" v-model="conditionRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Condition score`" />
+          </div>
         </div>
         <div class="rating-row" :style="{ '--score': scoreColor(quietnessRating) }">
           <label for="quietnessRating">Quietness</label>
-          <Slider v-model="quietnessRating" :min="0" :max="100" :step="1" />
-          <InputNumber v-model="quietnessRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Quietness score`" />
+          <div class="track">
+            <Slider v-model="quietnessRating" :min="0" :max="100" :step="1" />
+            <InputNumber :style="{ left: `${quietnessRating}%` }" v-model="quietnessRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Quietness score`" />
+          </div>
         </div>
       </Fieldset>
 
@@ -303,10 +311,21 @@ label {
 
 .rating-row {
   display: grid;
-  grid-template-columns: 8rem 1fr 3rem;
+  grid-template-columns: 7rem 1fr;
   gap: 1rem;
   align-items: center;
-  padding: 0.375rem 0;
+  padding: 1.5rem 0 0.375rem;
+}
+
+/* The score rides above the slider handle, so it moves as the handle moves. */
+.track {
+  position: relative;
+}
+
+.track .p-inputnumber {
+  position: absolute;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
 }
 
 /* The track is only 3px tall: make the whole row height clickable. */
@@ -337,7 +356,8 @@ label {
 
 /* Glide to a clicked spot; off while dragging so the handle keeps up with the mouse. */
 .rating-row .p-slider[data-p-sliding="false"] :deep(.p-slider-handle),
-.rating-row .p-slider[data-p-sliding="false"] :deep(.p-slider-range) {
+.rating-row .p-slider[data-p-sliding="false"] :deep(.p-slider-range),
+.track:has(.p-slider[data-p-sliding="false"]) .p-inputnumber {
   transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 </style>
