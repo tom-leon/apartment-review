@@ -57,3 +57,22 @@ export async function postReview(review: NewReview) {
     quietness_rating: review.quietnessRating,
   });
 }
+
+/** One review as visitors read it. It never says who wrote it. */
+export interface Review {
+  uid: string;
+  content: string | null;
+  landlord_rating: number | null;
+  location_rating: number | null;
+  condition_rating: number | null;
+  quietness_rating: number | null;
+  /** The day it was posted (2026-12-03), or null when its writer chose not to share it. */
+  posted_on: string | null;
+}
+
+/** Every review of an apartment, newest first. No sign-in needed. */
+export async function fetchReviews(apartmentUid: string): Promise<Review[]> {
+  const response = await fetch(apiUrl(`/apartments/${apartmentUid}/reviews`));
+  if (!response.ok) throw new Error("The reviews could not be loaded.");
+  return response.json();
+}

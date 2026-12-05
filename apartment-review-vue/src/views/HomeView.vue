@@ -23,23 +23,25 @@
       <p v-if="searchResults?.length === 0">No reviewed places match.</p>
       <ul class="cards">
         <li v-for="apartment in searchResults ?? recentApartments" :key="apartment.uid">
-          <ApartmentCard :apartment="apartment" />
+          <ApartmentCard :apartment="apartment" @open="reading = apartment" />
         </li>
       </ul>
     </section>
 
     <CreateReviewModal ref="reviewModal" v-model:visible="showModal" @submit="showPostedReview" />
+    <ReadReviewsModal :apartment="reading" @close="reading = null" />
   </main>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, useTemplateRef, watch } from "vue";
-import { useApartmentStore } from "@/stores/apartment";
+import { useApartmentStore, type RecentApartment } from "@/stores/apartment";
 import { storeToRefs } from "pinia";
 import Button from "primevue/button";
 import Message from "primevue/message";
 import ApartmentCard from "@/components/ApartmentCard.vue";
 import CreateReviewModal from "@/components/CreateReviewModal.vue";
+import ReadReviewsModal from "@/components/ReadReviewsModal.vue";
 import SearchBar from "@/components/SearchBar.vue";
 
 // One row of cards on a computer. Each card with a photo is one counted request
@@ -60,6 +62,8 @@ watch(showModal, (open) => {
   if (!open) hasDraft.value = Boolean(reviewModal.value?.hasDraft);
 });
 const posted = ref(false);
+// The apartment whose reviews are open in the modal.
+const reading = ref<RecentApartment | null>(null);
 
 onMounted(() => {
   store.fetchRecentApartments(RECENT_CARDS);

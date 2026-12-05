@@ -28,6 +28,17 @@ export interface RecentApartment {
   photo_url: string | null;
 }
 
+/** "12 Brunswick Street", or the full address when the street is unknown. */
+export function streetAddress({ house_number, street, display_name }: RecentApartment) {
+  if (!street) return display_name;
+  return house_number ? `${house_number} ${street}` : street;
+}
+
+/** "Melbourne Victoria 3065"; empty when the street is unknown, as the full address already says it. */
+export function suburbOf({ street, city, state, postcode }: RecentApartment) {
+  return street ? [city, state, postcode].filter(Boolean).join(" ") : "";
+}
+
 export const useApartmentStore = defineStore("apartment", () => {
   const apartments = ref<Apartment[]>([]);
   const recentApartments = ref<RecentApartment[]>([]);

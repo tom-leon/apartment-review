@@ -121,6 +121,7 @@ import { useAuthStore } from "@/stores/auth";
 import { postReview, type NewReview, type Place } from "@/stores/review";
 import { storeToRefs } from "pinia";
 import GoogleSignIn from "@/components/GoogleSignIn.vue";
+import { scoreColor } from "@/scoreColor";
 
 const props = defineProps<{
   visible: boolean;
@@ -163,24 +164,6 @@ defineExpose({ hasDraft });
 // The most characters a review can have (the server refuses more). More can be typed, but not posted.
 const REVIEW_LIMIT = 2000;
 const tooLong = computed(() => reviewText.value.length > REVIEW_LIMIT);
-
-// Score → hue on the colour wheel: red, orange, yellow, lime, green.
-const SCORE_HUES = [
-  [0, 0],
-  [40, 25],
-  [60, 48],
-  [80, 85],
-  [100, 140],
-] as const;
-
-/** The colour for a score: its band sets the family, the exact number the shade within it. Kept soft, a hint and not a verdict. */
-function scoreColor(score: number) {
-  const next = SCORE_HUES.findIndex(([stop]) => score <= stop) || 1;
-  const [fromScore, fromHue] = SCORE_HUES[next - 1]!;
-  const [toScore, toHue] = SCORE_HUES[next]!;
-  const hue = fromHue + ((score - fromScore) / (toScore - fromScore)) * (toHue - fromHue);
-  return `hsl(${hue.toFixed(1)} 40% 68%)`;
-}
 
 // While the review box is dragged taller, scroll the modal so the dragged edge stays in view.
 const vKeepBottomInView = {

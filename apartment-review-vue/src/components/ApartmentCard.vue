@@ -17,7 +17,10 @@
       </div>
     </template>
     <template #title>
-      <h3 class="address">{{ address }}</h3>
+      <h3 class="address">
+        <!-- The whole card is this button: its ::after covers the card. -->
+        <button type="button" @click="emit('open')">{{ address }}</button>
+      </h3>
     </template>
     <template v-if="suburb" #subtitle>
       <span class="suburb">{{ suburb }}</span>
@@ -43,10 +46,15 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Card from "primevue/card";
-import type { RecentApartment } from "@/stores/apartment";
+import { streetAddress, suburbOf, type RecentApartment } from "@/stores/apartment";
 
 const props = defineProps<{
   apartment: RecentApartment;
+}>();
+
+const emit = defineEmits<{
+  /** The card was clicked: show this apartment's reviews. */
+  open: [];
 }>();
 
 // Google answers 404 where it has no street photo; the image then fails to load.
@@ -55,17 +63,8 @@ const showPhoto = computed(
   () => props.apartment.photo_url !== null && !photoFailed.value
 );
 
-const address = computed(() => {
-  const { house_number, street, display_name } = props.apartment;
-  if (!street) return display_name;
-  return house_number ? `${house_number} ${street}` : street;
-});
-
-const suburb = computed(() => {
-  const { street, city, state, postcode } = props.apartment;
-  if (!street) return "";
-  return [city, state, postcode].filter(Boolean).join(" ");
-});
+const address = computed(() => streetAddress(props.apartment));
+const suburb = computed(() => suburbOf(props.apartment));
 
 const reviewCount = computed(() =>
   props.apartment.review_count === 1
@@ -76,8 +75,36 @@ const reviewCount = computed(() =>
 
 <style scoped>
 .apartment-card {
+  position: relative;
   height: 100%;
   overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+
+/* The thin edge brightens under the pointer, and more when reached with the keyboard, like the search bar. */
+.apartment-card:hover {
+  box-shadow: 0 0 0 1px var(--edge-strong);
+}
+
+.apartment-card:has(:focus-visible) {
+  box-shadow: 0 0 0 1px var(--edge-focus);
+}
+
+.address button {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.address button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .apartment-card :deep(.p-card-body) {

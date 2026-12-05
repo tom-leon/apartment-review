@@ -5,6 +5,7 @@ import PrimeVue from "primevue/config";
 import Slider from "primevue/slider";
 import HomeView from "../HomeView.vue";
 import CreateReviewModal from "@/components/CreateReviewModal.vue";
+import ReadReviewsModal from "@/components/ReadReviewsModal.vue";
 import type { RecentApartment } from "@/stores/apartment";
 
 // The test browser has no ResizeObserver, which the review box uses to follow its own height.
@@ -68,6 +69,18 @@ describe("HomeView", () => {
       "12 Brunswick Street",
       "12 Glebe Point Road",
     ]);
+  });
+
+  it("opens an apartment’s reviews when its card is clicked", async () => {
+    apiAnswers(200, [reviewed("a1", "Brunswick Street")]);
+    const home = await mountHome();
+    apiAnswers(200, []); // the apartment's reviews, asked for as the modal opens
+
+    await home.find(".address button").trigger("click");
+
+    expect(home.findComponent(ReadReviewsModal).props("apartment")).toEqual(
+      reviewed("a1", "Brunswick Street"),
+    );
   });
 
   it("has no “Recently reviewed” section when nothing has been reviewed", async () => {
