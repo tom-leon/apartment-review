@@ -1,7 +1,7 @@
 <template>
   <main class="text-page">
     <h1>Terms</h1>
-    <p>Last updated 4 December 2026</p>
+    <p>Last updated 6 December 2026</p>
 
     <h2>What this site is</h2>
     <!-- TODO: replace [business name] with the registered business name. -->
@@ -36,9 +36,7 @@
         “Delete my account”, in the menu under your name, removes your account and every review you
         wrote.
       </li>
-      <li>
-        To remove one review, ask us on the <RouterLink to="/contact">Contact page</RouterLink>.
-      </li>
+      <li>“My reviews”, in the same menu, lets you edit or delete a single review.</li>
     </ul>
 
     <h2>Removing reviews</h2>

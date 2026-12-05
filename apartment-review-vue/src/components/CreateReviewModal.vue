@@ -3,13 +3,15 @@
     v-model:visible="isVisible"
     modal
     dismissableMask
-    header="Review an apartment"
+    :header="editing ? 'Edit your review' : 'Review an apartment'"
     class="review-modal"
     :style="{ width: 'min(64rem, calc(100vw - 1rem))' }"
   >
     <div class="report">
+      <!-- An edit changes the scores and the words only: the address is shown, not asked for. -->
+      <p v-if="editing" class="edited-place">{{ editing.address }}</p>
       <!-- The unit is part of the address, so the two share a line. -->
-      <div class="place">
+      <div v-if="!editing" class="place">
         <div class="field">
           <label for="address">Address</label>
           <!-- autofocus: the modal opens with the cursor in this box, not on the close button. -->
@@ -31,7 +33,7 @@
         </div>
       </div>
 
-      <div class="field date">
+      <div v-if="!editing" class="field date">
         <div class="check-row">
           <Checkbox v-model="showPostDate" inputId="showPostDate" binary />
           <label for="showPostDate">Share the date I posted this review</label>
@@ -98,7 +100,7 @@
         <strong>Sign in to post.</strong> Your name is never shown with your review.
       </SignInNotice>
       <Button label="Cancel" severity="secondary" variant="text" @click="closeModal" />
-      <Button label="Post review" :loading="posting" :disabled="tooLong" @click="submitReview" />
+      <Button :label="editing ? 'Save changes' : 'Post review'" :loading="posting" :disabled="tooLong" @click="submitReview" />
     </template>
   </Dialog>
 </template>
@@ -116,13 +118,15 @@ import Button from "primevue/button";
 import Message from "primevue/message";
 import { useApartmentStore } from "@/stores/apartment";
 import { useAuthStore } from "@/stores/auth";
-import { postReview, type NewReview, type Place } from "@/stores/review";
+import { postReview, updateReview, type MyReview, type NewReview, type Place } from "@/stores/review";
 import { storeToRefs } from "pinia";
 import SignInNotice from "@/components/SignInNotice.vue";
 import { scoreColor } from "@/scoreColor";
 
 const props = defineProps<{
   visible: boolean;
+  /** One of the visitor's own reviews: the modal then changes that review instead of posting a new one. */
+  editing?: MyReview | null;
 }>();
 
 const emit = defineEmits<{
@@ -194,6 +198,21 @@ watch(isVisible, (newVal) => {
   emit("update:visible", newVal);
 });
 
+// An edit opens with the review as it stands.
+watch(
+  () => props.editing,
+  (review) => {
+    if (!review) return;
+    // Stands in for the picked address, which an edit does not change.
+    address.value = { display_name: review.address, address: {} };
+    conditionRating.value = review.condition_rating ?? 100;
+    quietnessRating.value = review.quietness_rating ?? 100;
+    locationRating.value = review.location_rating ?? 100;
+    landlordRating.value = review.landlord_rating ?? 100;
+    reviewText.value = review.content ?? "";
+  },
+);
+
 function closeModal() {
   isVisible.value = false;
   resetForm();
@@ -222,7 +241,7 @@ async function submitReview() {
   posting.value = true;
   error.value = "";
   try {
-    await postReview(data);
+    await (props.editing ? updateReview(props.editing.uid, data) : postReview(data));
   } catch (e) {
     // The form stays open with what was typed, so the visitor can try again.
     error.value = e instanceof Error ? e.message : "Your review could not be saved.";
@@ -330,6 +349,10 @@ legend {
 
 .optional {
   font-weight: 400;
+  color: var(--p-text-muted-color);
+}
+
+.edited-place {
   color: var(--p-text-muted-color);
 }
 

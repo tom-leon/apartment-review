@@ -26,10 +26,10 @@ const FAILURES: Record<number, string> = {
   409: "You’ve already reviewed this place.",
 };
 
-/** POST JSON to the API with the sign-in cookie; throws a message fit to show the user. */
-async function send(path: string, body: unknown) {
+/** Send JSON to the API with the sign-in cookie; throws a message fit to show the user. */
+async function send(path: string, body: unknown, method = "POST") {
   const response = await fetch(apiUrl(path), {
-    method: "POST",
+    method,
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -38,6 +38,17 @@ async function send(path: string, body: unknown) {
     throw new Error(FAILURES[response.status] ?? "Your review could not be saved.");
   }
   return response.json();
+}
+
+/** The part of a review its writer can still change after posting. */
+function wordsAndScores(review: NewReview) {
+  return {
+    content: review.reviewText,
+    landlord_rating: review.landlordRating,
+    location_rating: review.locationRating,
+    condition_rating: review.conditionRating,
+    quietness_rating: review.quietnessRating,
+  };
 }
 
 /** Save the apartment at the picked address (the API reuses a known one), then the review of it. */
@@ -50,11 +61,7 @@ export async function postReview(review: NewReview) {
     apartment_uid: apartment.uid,
     unit_number: review.unitNumber || null,
     show_post_date: review.showPostDate,
-    content: review.reviewText,
-    landlord_rating: review.landlordRating,
-    location_rating: review.locationRating,
-    condition_rating: review.conditionRating,
-    quietness_rating: review.quietnessRating,
+    ...wordsAndScores(review),
   });
 }
 
@@ -75,4 +82,31 @@ export async function fetchReviews(apartmentUid: string): Promise<Review[]> {
   const response = await fetch(apiUrl(`/apartments/${apartmentUid}/reviews`));
   if (!response.ok) throw new Error("The reviews could not be loaded.");
   return response.json();
+}
+
+/** One of the signed-in person's own reviews, with the address it is about. */
+export interface MyReview extends Review {
+  address: string;
+}
+
+/** Your own reviews, newest first; null when nobody is signed in. */
+export async function fetchMyReviews(): Promise<MyReview[] | null> {
+  const response = await fetch(apiUrl("/reviews/mine"), { credentials: "include" });
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error("Your reviews could not be loaded.");
+  return response.json();
+}
+
+/** Replace the words and scores of your own review. */
+export async function updateReview(uid: string, review: NewReview) {
+  await send(`/reviews/${uid}`, wordsAndScores(review), "PUT");
+}
+
+/** Delete your own review for good. */
+export async function deleteReview(uid: string) {
+  const response = await fetch(apiUrl(`/reviews/${uid}`), {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!response.ok) throw new Error("Your review could not be deleted.");
 }
