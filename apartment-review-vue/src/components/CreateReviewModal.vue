@@ -4,28 +4,34 @@
     modal
     dismissableMask
     header="Review an apartment"
-    :style="{ width: 'min(60rem, calc(100vw - 1rem))' }"
+    class="review-modal"
+    :style="{ width: 'min(64rem, calc(100vw - 1rem))' }"
   >
     <div class="report">
-      <div class="field">
-        <label for="address">Address</label>
-        <AutoComplete
-          id="address"
-          v-model="address"
-          :suggestions="filteredAddresses"
-          optionLabel="display_name"
-          @complete="searchAddress"
-          placeholder="Start typing a street address"
-          dropdown
-        />
+      <!-- The unit is part of the address, so the two share a line. -->
+      <div class="place">
+        <div class="field">
+          <label for="address">Address</label>
+          <!-- autofocus: the modal opens with the cursor in this box, not on the close button. -->
+          <AutoComplete
+            id="address"
+            v-model="address"
+            :suggestions="filteredAddresses"
+            optionLabel="display_name"
+            @complete="searchAddress"
+            placeholder="Start typing a street address"
+            fluid
+            :pt="{ pcInputText: { root: { autofocus: true } } }"
+          />
+        </div>
+
+        <div class="field">
+          <label for="unitNumber">Unit number <span class="optional">(optional)</span></label>
+          <InputText id="unitNumber" v-model="unitNumber" placeholder="e.g. 12A" />
+        </div>
       </div>
 
-      <div class="field">
-        <label for="unitNumber">Unit number (optional)</label>
-        <InputText id="unitNumber" v-model="unitNumber" placeholder="e.g. 12A" />
-      </div>
-
-      <div class="field">
+      <div class="field date">
         <div class="check-row">
           <Checkbox v-model="showPostDate" inputId="showPostDate" binary />
           <label for="showPostDate">Share the date I posted this review</label>
@@ -35,46 +41,52 @@
         </Message>
       </div>
 
-      <Fieldset legend="Ratings">
-        <div class="rating-row" :style="{ '--score': scoreColor(landlordRating) }">
-          <label for="landlordRating">Landlord</label>
-          <div class="track">
-            <Slider v-model="landlordRating" :min="0" :max="100" :step="1" />
-            <InputNumber :style="{ left: `${landlordRating}%` }" v-model="landlordRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Landlord score`" />
+      <fieldset class="ratings">
+        <legend>Ratings</legend>
+        <!-- From the flat outward: the flat itself, what you hear in it, the area around it, then the landlord. -->
+        <div class="rating-panel">
+          <div class="rating-row" :style="{ '--score': scoreColor(conditionRating) }">
+            <label for="conditionRating">Condition</label>
+            <div class="track">
+              <Slider v-model="conditionRating" :min="0" :max="100" :step="1" />
+              <InputNumber :style="{ left: `${conditionRating}%` }" v-model="conditionRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Condition score`" />
+            </div>
+          </div>
+          <div class="rating-row" :style="{ '--score': scoreColor(quietnessRating) }">
+            <label for="quietnessRating">Quietness</label>
+            <div class="track">
+              <Slider v-model="quietnessRating" :min="0" :max="100" :step="1" />
+              <InputNumber :style="{ left: `${quietnessRating}%` }" v-model="quietnessRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Quietness score`" />
+            </div>
+          </div>
+          <div class="rating-row" :style="{ '--score': scoreColor(locationRating) }">
+            <label for="locationRating">Location</label>
+            <div class="track">
+              <Slider v-model="locationRating" :min="0" :max="100" :step="1" />
+              <InputNumber :style="{ left: `${locationRating}%` }" v-model="locationRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Location score`" />
+            </div>
+          </div>
+          <div class="rating-row" :style="{ '--score': scoreColor(landlordRating) }">
+            <label for="landlordRating">Landlord</label>
+            <div class="track">
+              <Slider v-model="landlordRating" :min="0" :max="100" :step="1" />
+              <InputNumber :style="{ left: `${landlordRating}%` }" v-model="landlordRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Landlord score`" />
+            </div>
           </div>
         </div>
-        <div class="rating-row" :style="{ '--score': scoreColor(locationRating) }">
-          <label for="locationRating">Location</label>
-          <div class="track">
-            <Slider v-model="locationRating" :min="0" :max="100" :step="1" />
-            <InputNumber :style="{ left: `${locationRating}%` }" v-model="locationRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Location score`" />
-          </div>
-        </div>
-        <div class="rating-row" :style="{ '--score': scoreColor(conditionRating) }">
-          <label for="conditionRating">Condition</label>
-          <div class="track">
-            <Slider v-model="conditionRating" :min="0" :max="100" :step="1" />
-            <InputNumber :style="{ left: `${conditionRating}%` }" v-model="conditionRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Condition score`" />
-          </div>
-        </div>
-        <div class="rating-row" :style="{ '--score': scoreColor(quietnessRating) }">
-          <label for="quietnessRating">Quietness</label>
-          <div class="track">
-            <Slider v-model="quietnessRating" :min="0" :max="100" :step="1" />
-            <InputNumber :style="{ left: `${quietnessRating}%` }" v-model="quietnessRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Quietness score`" />
-          </div>
-        </div>
-      </Fieldset>
+      </fieldset>
 
-      <div class="field">
+      <div class="field write">
         <label for="review">Review</label>
         <Textarea
           id="review"
           v-keep-bottom-in-view
           v-model="reviewText"
           rows="5"
-          maxlength="2000"
         />
+        <small v-if="reviewText.length >= REVIEW_LIMIT - 200" class="count" :class="{ over: tooLong }">
+          {{ reviewText.length }} / {{ REVIEW_LIMIT }}
+        </small>
       </div>
 
       <div v-if="askedToSignIn && !user" class="field">
@@ -87,8 +99,8 @@
     </div>
 
     <template #footer>
-      <Button label="Cancel" severity="secondary" variant="outlined" @click="closeModal" />
-      <Button label="Post review" :loading="posting" @click="submitReview" />
+      <Button label="Cancel" severity="secondary" variant="text" @click="closeModal" />
+      <Button label="Post review" :loading="posting" :disabled="tooLong" @click="submitReview" />
     </template>
   </Dialog>
 </template>
@@ -96,7 +108,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import Dialog from "primevue/dialog";
-import Fieldset from "primevue/fieldset";
 import AutoComplete from "primevue/autocomplete";
 import InputText from "primevue/inputtext";
 import InputNumber from "primevue/inputnumber";
@@ -149,6 +160,10 @@ const hasDraft = computed(
 );
 defineExpose({ hasDraft });
 
+// The most characters a review can have (the server refuses more). More can be typed, but not posted.
+const REVIEW_LIMIT = 2000;
+const tooLong = computed(() => reviewText.value.length > REVIEW_LIMIT);
+
 // Score → hue on the colour wheel: red, orange, yellow, lime, green.
 const SCORE_HUES = [
   [0, 0],
@@ -167,7 +182,7 @@ function scoreColor(score: number) {
   return `hsl(${hue.toFixed(1)} 40% 68%)`;
 }
 
-// While the review box is dragged taller, scroll the popup so the dragged edge stays in view.
+// While the review box is dragged taller, scroll the modal so the dragged edge stays in view.
 const vKeepBottomInView = {
   mounted(box: HTMLElement) {
     let height = box.offsetHeight;
@@ -281,10 +296,38 @@ async function searchAddress(event: { query: string }) {
 </script>
 
 <style scoped>
+/* The address runs across the top; under it the ratings and the review sit side by side. */
 .report {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem 2rem;
+  /* The boxes are dark glass with a thin pale edge, like the search bar on the home page. */
+  --p-inputtext-background: var(--field);
+  --p-inputtext-border-color: var(--edge);
+  --p-inputtext-hover-border-color: var(--edge-strong);
+  --p-inputtext-focus-border-color: var(--edge-focus);
+  --p-inputtext-border-radius: 8px;
+  --p-inputtext-padding-y: 0.75rem;
+  --p-inputtext-padding-x: 1rem;
+  --p-textarea-background: var(--field);
+  --p-textarea-border-color: var(--edge);
+  --p-textarea-hover-border-color: var(--edge-strong);
+  --p-textarea-focus-border-color: var(--edge-focus);
+  --p-textarea-border-radius: 8px;
+  --p-textarea-padding-y: 0.75rem;
+  --p-textarea-padding-x: 1rem;
+}
+
+.report > * {
+  grid-column: 1 / -1;
+}
+
+.report > .ratings {
+  grid-column: 1;
+}
+
+.report > .write {
+  grid-column: 2;
 }
 
 .field {
@@ -293,12 +336,21 @@ async function searchAddress(event: { query: string }) {
   gap: 0.5rem;
 }
 
-label {
+label,
+legend {
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
-#unitNumber {
-  width: 10rem;
+.optional {
+  font-weight: 400;
+  color: var(--p-text-muted-color);
+}
+
+.place {
+  display: grid;
+  grid-template-columns: 1fr 11rem;
+  gap: 1rem;
 }
 
 .check-row {
@@ -307,17 +359,98 @@ label {
   gap: 0.5rem;
 }
 
-/* The review box can be dragged taller, never wider or narrower. */
+/* A choice, not a heading: plain weight. */
+.check-row label {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* The caption sits beside the tick box, so ticking it does not make the modal taller (which brought up a scroll bar). */
+.date {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+/* The review box is as tall as the ratings beside it, and can be dragged taller, never wider or narrower. */
 #review {
+  flex: 1 0 auto;
   resize: vertical;
+}
+
+/* Under the review box, at its right edge. */
+.count {
+  margin-top: -0.25rem;
+  align-self: flex-end;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.count.over {
+  color: var(--p-red-400);
+}
+
+.ratings {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ratings legend {
+  padding: 0 0 0.5rem;
+}
+
+/* The four sliders share a darker panel instead of a frame line. */
+.rating-panel {
+  padding: 0.25rem 1.25rem 1.25rem;
+  border-radius: 8px;
+  background: var(--well);
 }
 
 .rating-row {
   display: grid;
-  grid-template-columns: 7rem 1fr;
+  grid-template-columns: 6.5rem 1fr;
   gap: 1rem;
   align-items: center;
-  padding: 1.5rem 0 0.375rem;
+  padding: 1.75rem 0 0.375rem;
+}
+
+.rating-row label {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* On a narrow window the review goes under the ratings. */
+@media (max-width: 48rem) {
+  .report {
+    grid-template-columns: 1fr;
+  }
+
+  .report > .write {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 30rem) {
+  .place {
+    grid-template-columns: 1fr;
+  }
+
+  #unitNumber {
+    width: 10rem;
+  }
+
+  .rating-row {
+    grid-template-columns: 5.5rem 1fr;
+  }
+}
+
+/* Only the review modal scrolls: a thin line shows where the form passes under the buttons. */
+:global(.review-modal .p-dialog-footer) {
+  padding-top: 1rem;
+  border-top: 1px solid var(--edge-faint);
 }
 
 /* The score rides above the slider handle, so it moves as the handle moves. */
@@ -340,9 +473,11 @@ label {
 /* The score reads as a plain number until it is clicked, then it is a box to type in. */
 .rating-row :deep(.p-inputnumber-input) {
   width: 3rem;
-  padding-inline: 0.25rem;
+  padding: 0.125rem 0.25rem;
   text-align: center;
   color: var(--score);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .rating-row :deep(.p-inputnumber-input:not(:focus)) {

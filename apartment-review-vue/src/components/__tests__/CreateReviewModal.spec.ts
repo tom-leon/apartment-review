@@ -161,6 +161,31 @@ describe("CreateReviewModal posting", () => {
     expect(JSON.parse(bodies[1]).show_post_date).toBe(true);
   });
 
+  it("shows how many characters are written only when the review is nearly at the 2000 allowed", async () => {
+    const modal = await mountModal();
+    await modal.find("#review").setValue("a".repeat(1799));
+    expect(modal.find(".count").exists()).toBe(false);
+
+    await modal.find("#review").setValue("a".repeat(1800));
+
+    expect(modal.find(".count").text()).toBe("1800 / 2000");
+  });
+
+  it("a review longer than 2000 characters turns the count red and cannot be posted", async () => {
+    const requested = apiAnswers(201);
+    const modal = await mountModal();
+    await pickAddress(modal);
+    await modal.find("#review").setValue("a".repeat(2001));
+
+    await postButton(modal).trigger("click");
+    await flushPromises();
+
+    expect(modal.find(".count").text()).toBe("2001 / 2000");
+    expect(modal.find(".count").classes()).toContain("over");
+    expect(postButton(modal).attributes("disabled")).toBeDefined();
+    expect(requested).toEqual([]);
+  });
+
   it("cheers the reviewer on when they choose to show the date", async () => {
     const modal = await mountModal();
     expect(modal.text()).not.toContain("Respect");
