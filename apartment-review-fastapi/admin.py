@@ -9,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from starlette.requests import Request
 from starlette.responses import Response
 
-from models import Apartment, Review, User
+from models import Apartment, FeatureFlag, Review, User
 
 
 class AdminsOnly(AuthenticationBackend):
@@ -62,6 +62,13 @@ class ApartmentAdmin(ModelView, model=Apartment):
     can_delete = False
 
 
+class FeatureFlagAdmin(ModelView, model=FeatureFlag):
+    column_list = [FeatureFlag.name, FeatureFlag.enabled]
+    form_columns = [FeatureFlag.enabled]
+    can_create = False
+    can_delete = False
+
+
 def add_admin(app: FastAPI, session_maker: sessionmaker) -> Admin:
     admin = Admin(
         app,
@@ -71,4 +78,5 @@ def add_admin(app: FastAPI, session_maker: sessionmaker) -> Admin:
     admin.add_view(ReviewAdmin)
     admin.add_view(UserAdmin)
     admin.add_view(ApartmentAdmin)
+    admin.add_view(FeatureFlagAdmin)
     return admin

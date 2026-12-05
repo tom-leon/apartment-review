@@ -6,7 +6,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from admin import add_admin
 from config import cors_origins, session_https_only, session_secret
 from database import SessionLocal, get_db  # noqa: F401 (tests swap get_db)
-from routers import apartments, auth, reviews
+from routers import apartments, auth, features, reviews
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +30,7 @@ app.add_middleware(
 
 app.include_router(apartments.router)
 app.include_router(auth.router)
+app.include_router(features.router)
 app.include_router(reviews.router)
 
 admin = add_admin(app, SessionLocal)

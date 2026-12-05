@@ -1,7 +1,7 @@
 import pytest
 
 import main
-from models import Apartment, Review, User
+from models import Apartment, FeatureFlag, Review, User
 from tests.test_auth import sign_in
 
 
@@ -69,3 +69,14 @@ def test_an_admin_can_delete_a_review(client, db, google_accounts):
     client.delete(f"/admin/review/delete?pks={review.uid}")
 
     assert db.query(Review).count() == 0
+
+
+def test_an_admin_can_switch_a_feature_on(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    db.add(FeatureFlag(name="coffee"))
+    db.commit()
+
+    client.post("/admin/feature-flag/edit/coffee", data={"enabled": "y"})
+
+    db.expire_all()
+    assert db.get(FeatureFlag, "coffee").enabled is True

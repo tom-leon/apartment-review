@@ -6,10 +6,31 @@
       <RouterLink to="/contact?about=review">Report a review</RouterLink>
       <RouterLink to="/terms">Terms</RouterLink>
       <RouterLink to="/privacy">Privacy</RouterLink>
+      <a v-if="showCoffee" :href="COFFEE_URL" target="_blank" rel="noopener">Buy me a coffee</a>
     </nav>
     <p>Addresses from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
   </footer>
 </template>
+
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+import { apiUrl } from "@/stores/apartment";
+
+// The tip page on Buy Me a Coffee.
+const COFFEE_URL = "https://buymeacoffee.com/tommyguns";
+
+// Hidden unless an admin switches "coffee" on in the admin page.
+const showCoffee = ref(false);
+
+onMounted(async () => {
+  try {
+    const response = await fetch(apiUrl("/features"));
+    showCoffee.value = response.ok && (await response.json()).includes("coffee");
+  } catch {
+    // No answer from the backend: leave the link hidden.
+  }
+});
+</script>
 
 <style scoped>
 /* A band of its own across the whole window, in the dark glass of the cards. On a page shorter
