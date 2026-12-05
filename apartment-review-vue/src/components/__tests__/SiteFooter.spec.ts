@@ -84,12 +84,12 @@ describe("SiteFooter", () => {
     expect(scrolledTo).toEqual([[{ top: 0 }]]);
   });
 
-  it("shows Buy me a coffee once the coffee switch is on", async () => {
+  it("shows Shout us a coffee once the coffee switch is on", async () => {
     vi.stubGlobal("fetch", async () => new Response(JSON.stringify(["coffee"])));
 
     const site = await openSite("/terms");
 
-    const coffee = site.findAll("footer a").find((link) => link.text() === "Buy me a coffee");
+    const coffee = site.findAll("footer a").find((link) => link.text() === "Shout us a coffee");
     expect(coffee?.attributes("href")).toMatch(/^https:\/\/buymeacoffee\.com\//);
   });
 
@@ -98,7 +98,7 @@ describe("SiteFooter", () => {
 
     const site = await openSite("/terms");
 
-    expect(site.text()).not.toContain("Buy me a coffee");
+    expect(site.text()).not.toContain("Shout us a coffee");
   });
 
   it("says the addresses come from OpenStreetMap, with a link to its copyright page", async () => {

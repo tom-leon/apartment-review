@@ -6,7 +6,14 @@
       <RouterLink to="/contact?about=review">Report a review</RouterLink>
       <RouterLink to="/terms">Terms</RouterLink>
       <RouterLink to="/privacy">Privacy</RouterLink>
-      <a v-if="showCoffee" :href="COFFEE_URL" target="_blank" rel="noopener">Buy me a coffee</a>
+      <a v-if="showCoffee" class="coffee" :href="COFFEE_URL" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 2.5c-.8 1 .8 2-.1 3M12 2.5c-.8 1 .8 2-.1 3" />
+          <path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
+          <path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M3 21.5h15" />
+        </svg>
+        Shout us a coffee
+      </a>
     </nav>
     <p>Addresses from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
   </footer>
@@ -17,7 +24,7 @@ import { onMounted, ref } from "vue";
 import { apiUrl } from "@/stores/apartment";
 
 // The tip page on Buy Me a Coffee.
-const COFFEE_URL = "https://buymeacoffee.com/tommyguns";
+const COFFEE_URL = "https://buymeacoffee.com/thannyboy";
 
 // Hidden unless an admin switches "coffee" on in the admin page.
 const showCoffee = ref(false);
@@ -89,5 +96,21 @@ nav a {
 
 a:hover {
   color: var(--p-surface-0);
+}
+
+.coffee {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.coffee svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 </style>
