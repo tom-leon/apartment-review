@@ -55,8 +55,16 @@ async function send(home: VueWrapper, typed: string) {
 const addresses = (home: VueWrapper) => home.findAll(".address").map((address) => address.text());
 
 describe("searching from the home page", () => {
+  // The test browser cannot scroll: this notes which part of the page was brought into view.
+  let broughtIntoView: Element[] = [];
+
   beforeEach(() => {
     vi.stubEnv("VITE_API_URL", "https://api.example.com");
+    broughtIntoView = [];
+    Element.prototype.scrollIntoView = function () {
+      broughtIntoView.push(this);
+    };
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
   });
 
   afterEach(() => {
@@ -78,6 +86,15 @@ describe("searching from the home page", () => {
     expect(addresses(home)).toEqual(["12 Sample Street"]);
   });
 
+  it("moves the page so the first place a search finds is in full view", async () => {
+    searchAnswers(200, [reviewed("a2", "Sample Street"), reviewed("a3", "Other Street")]);
+    const home = await mountHome();
+
+    await send(home, "street");
+
+    expect(broughtIntoView).toEqual([home.find(".cards li").element]);
+  });
+
   it("says no reviewed places match when a search finds nothing", async () => {
     searchAnswers(200, []);
     const home = await mountHome();
@@ -86,6 +103,7 @@ describe("searching from the home page", () => {
 
     expect(home.find("section").text()).toContain("No reviewed places match.");
     expect(addresses(home)).toEqual([]);
+    expect(broughtIntoView).toEqual([]);
   });
 
   it("brings back the recently reviewed places when the search box is emptied", async () => {
@@ -107,6 +125,7 @@ describe("searching from the home page", () => {
 
     expect(home.find(".p-message-error").text()).toContain("Search is not working right now");
     expect(addresses(home)).toEqual(["12 Brunswick Street"]);
+    expect(broughtIntoView).toEqual([]);
   });
 
   it("says AI answers are coming soon when a question is asked, and searches for nothing", async () => {

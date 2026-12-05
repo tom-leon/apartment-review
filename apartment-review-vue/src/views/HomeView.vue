@@ -21,7 +21,7 @@
         {{ searchResults ? `Results for “${searchedFor}”` : "Recently reviewed" }}
       </h2>
       <p v-if="searchResults?.length === 0">No reviewed places match.</p>
-      <ul class="cards">
+      <ul ref="cards" class="cards">
         <li v-for="apartment in searchResults ?? recentApartments" :key="apartment.uid">
           <ApartmentCard :apartment="apartment" @open="reading = apartment" />
         </li>
@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, useTemplateRef, watch } from "vue";
+import { nextTick, ref, onMounted, useTemplateRef, watch } from "vue";
 import { useApartmentStore, type RecentApartment } from "@/stores/apartment";
 import { storeToRefs } from "pinia";
 import Button from "primevue/button";
@@ -56,6 +56,7 @@ const { recentApartments, searchResults, searchedFor, error } = storeToRefs(stor
 const asked = ref(false);
 const showModal = ref(false);
 const reviewModal = useTemplateRef("reviewModal");
+const cards = useTemplateRef("cards");
 // Checked only as the popup closes, so the button never changes its words in view.
 const hasDraft = ref(false);
 watch(showModal, (open) => {
@@ -74,9 +75,16 @@ function showPostedReview() {
   store.fetchRecentApartments(RECENT_CARDS);
 }
 
-function search(text: string) {
+async function search(text: string) {
   asked.value = false;
-  store.searchApartments(text, SEARCH_CARDS);
+  await store.searchApartments(text, SEARCH_CARDS);
+  if (error.value) return;
+  await nextTick();
+  // Every card in a row is as tall as the first, so this brings the whole first row into view.
+  cards.value?.firstElementChild?.scrollIntoView({
+    block: "nearest",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
 }
 
 function clearSearch() {
@@ -197,5 +205,7 @@ h2 {
 .cards li {
   flex: 1 1 13rem;
   max-width: 24rem;
+  /* After a search the page stops with this much sky under the first row, so the row is seen to end. */
+  scroll-margin-bottom: 1rem;
 }
 </style>
