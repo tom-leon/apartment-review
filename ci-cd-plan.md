@@ -838,6 +838,8 @@ on:
   - Within a day the first PRs appear; each one shows the `backend` or `frontend` check.
   - Merge a green one with `gh pr merge <number> --squash --delete-branch`.
   - The resulting push to `main` runs the deploy job as normal.
+  - 2026-12-06 so far: ✅ 11 PRs opened (#2–#12), each ran its check, `deploy` skipped on every one. 🔲 no PR merged yet.
+  - Red: #4 TypeScript 7 (frontend build fails), #10 black 26 (would reformat 7 backend files).
 
 ---
 
