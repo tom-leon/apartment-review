@@ -48,6 +48,10 @@ onMounted(async () => {
 <template>
   <NightSky />
   <header>
+    <RouterLink v-if="$route.path !== '/'" to="/" class="home">
+      <img src="/favicon.svg" alt="" />
+      Apartment reviews
+    </RouterLink>
     <div class="account">
       <template v-if="user">
         <Button
@@ -84,10 +88,34 @@ onMounted(async () => {
 header {
   position: absolute;
   top: 1rem;
+  left: var(--side);
   right: var(--side);
+  display: flex;
+  align-items: center;
+}
+
+/* The way back to the home page, on every other page. */
+.home {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* The footer's link colours: pale at rest, the text colour under the pointer. */
+  color: var(--p-surface-100);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home:hover {
+  color: var(--p-surface-0);
+}
+
+.home img {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .account {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 0.75rem;

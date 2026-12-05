@@ -21,7 +21,7 @@ function apiAnswers(me: { status: number; body: unknown }) {
   return requests;
 }
 
-async function mountApp() {
+async function mountApp(address = "/") {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -29,6 +29,7 @@ async function mountApp() {
       { path: "/my-reviews", component: { template: "<div />" } },
     ],
   });
+  await router.push(address);
   // jsdom cannot paint, so the sky is left out here; NightSky.spec.ts covers it.
   // The footer's links lead to pages this small site does not have; SiteFooter.spec.ts covers them.
   const app = mount(App, {
@@ -71,6 +72,26 @@ describe("App header", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+  });
+
+  it("on any other page, the site name in the top corner takes you back to the home page", async () => {
+    apiAnswers({ status: 200, body: tom });
+    const app = await mountApp("/my-reviews");
+
+    const home = app.find("header .home");
+    expect(home.text()).toBe("Apartment reviews");
+    await home.trigger("click");
+    await flushPromises();
+
+    expect(app.vm.$route.path).toBe("/");
+  });
+
+  it("the home page shows no link to itself", async () => {
+    apiAnswers({ status: 200, body: tom });
+
+    const app = await mountApp();
+
+    expect(app.find("header .home").exists()).toBe(false);
   });
 
   it("greets the signed-in user by first name", async () => {
