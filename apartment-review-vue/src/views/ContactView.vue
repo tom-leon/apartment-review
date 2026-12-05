@@ -23,10 +23,9 @@
         <InputText id="email" v-model="email" type="email" />
       </div>
 
-      <div v-if="askedToSignIn && !user" class="field">
-        <Message severity="info">Sign in to send.</Message>
-        <GoogleSignIn />
-      </div>
+      <SignInNotice v-if="askedToSignIn && !user">
+        <strong>Sign in to send.</strong>
+      </SignInNotice>
       <Message v-if="error" severity="error">{{ error }}</Message>
 
       <Button type="submit" label="Send" :loading="sending" class="send" />
@@ -43,7 +42,7 @@ import Textarea from "primevue/textarea";
 import InputText from "primevue/inputtext";
 import Button from "primevue/button";
 import Message from "primevue/message";
-import GoogleSignIn from "@/components/GoogleSignIn.vue";
+import SignInNotice from "@/components/SignInNotice.vue";
 import { useAuthStore } from "@/stores/auth";
 
 // Formspree emails whatever is posted here to the site's owner.

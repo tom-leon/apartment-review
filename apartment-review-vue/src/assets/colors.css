@@ -65,4 +65,9 @@
 
   /* The star knob of the AI switch when it is on. */
   --star: #ffd76a;
+
+  /* A notice of what must be done before going on ("Sign in to post"): gold words and icon on a faint gold strip. */
+  --notice: #ffd76a;
+  --notice-fill: rgb(255 215 106 / 0.14);
+  --notice-edge: rgb(255 215 106 / 0.55);
 }

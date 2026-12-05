@@ -7,6 +7,9 @@
 import { onMounted, ref } from "vue";
 import { useAuthStore } from "@/stores/auth";
 
+// main: the button a form is waiting on, as big as the site's own buttons. Without it, the small one in the header.
+const props = defineProps<{ main?: boolean }>();
+
 const auth = useAuthStore();
 const button = ref<HTMLElement>();
 // Google's script is loaded by index.html; without it there is nothing to draw.
@@ -18,12 +21,12 @@ onMounted(() => {
     client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "",
     callback: ({ credential }) => auth.loginWithGoogle(credential),
   });
-  google.accounts.id.renderButton(button.value, {
-    theme: "filled_black",
-    shape: "pill",
-    size: "medium",
-    text: "signin",
-  });
+  google.accounts.id.renderButton(
+    button.value,
+    props.main
+      ? { theme: "outline", shape: "rectangular", size: "large", text: "signin_with" }
+      : { theme: "filled_black", shape: "pill", size: "medium", text: "signin" },
+  );
 });
 </script>
 

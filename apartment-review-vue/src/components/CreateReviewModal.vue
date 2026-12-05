@@ -89,16 +89,14 @@
         </small>
       </div>
 
-      <div v-if="askedToSignIn && !user" class="field">
-        <Message severity="info">
-          Sign in to post. Your name is never shown with your review.
-        </Message>
-        <GoogleSignIn />
-      </div>
       <Message v-if="error" severity="error">{{ error }}</Message>
     </div>
 
     <template #footer>
+      <!-- The notice to sign in shows in the button row, where "Post review" was just pressed. -->
+      <SignInNotice v-if="askedToSignIn && !user" class="sign-in">
+        <strong>Sign in to post.</strong> Your name is never shown with your review.
+      </SignInNotice>
       <Button label="Cancel" severity="secondary" variant="text" @click="closeModal" />
       <Button label="Post review" :loading="posting" :disabled="tooLong" @click="submitReview" />
     </template>
@@ -120,7 +118,7 @@ import { useApartmentStore } from "@/stores/apartment";
 import { useAuthStore } from "@/stores/auth";
 import { postReview, type NewReview, type Place } from "@/stores/review";
 import { storeToRefs } from "pinia";
-import GoogleSignIn from "@/components/GoogleSignIn.vue";
+import SignInNotice from "@/components/SignInNotice.vue";
 import { scoreColor } from "@/scoreColor";
 
 const props = defineProps<{
@@ -440,6 +438,14 @@ legend {
 :global(.review-modal .p-dialog-footer) {
   padding-top: 1rem;
   border-top: 1px solid var(--edge-faint);
+  /* On a narrow window the notice to sign in gets a line of its own above the buttons. */
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* The notice starts at the form's left edge; the buttons stay on the right. */
+.sign-in {
+  margin-right: auto;
 }
 
 /* The score rides above the slider handle, so it moves as the handle moves. */
