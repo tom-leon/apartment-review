@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { createPinia } from "pinia";
 import PrimeVue from "primevue/config";
 import router from "@/router";
 import SiteFooter from "../SiteFooter.vue";
@@ -12,7 +13,7 @@ async function openSite(address: string) {
   await router.push(address);
   const site = mount(
     { components: { SiteFooter }, template: "<RouterView /><SiteFooter />" },
-    { global: { plugins: [PrimeVue, router] } },
+    { global: { plugins: [createPinia(), PrimeVue, router] } },
   );
   await flushPromises();
   return site;
@@ -41,14 +42,27 @@ describe("SiteFooter", () => {
     vi.unstubAllGlobals();
   });
 
-  it("has links to About, Terms and Privacy, in that order", async () => {
+  it("has links to About, Contact, Report a review, Terms and Privacy, in that order", async () => {
     const site = await openSite("/terms");
 
     expect(site.findAll("footer nav a").map((link) => link.text())).toEqual([
       "About",
+      "Contact",
+      "Report a review",
       "Terms",
       "Privacy",
     ]);
+  });
+
+  it("Report a review opens the Contact page with Report a review already picked", async () => {
+    const site = await openSite("/terms");
+
+    await press(site, "Report a review");
+
+    expect(site.find("h1").text()).toBe("Contact");
+    expect(site.find<HTMLInputElement>("input[name=about]:checked").element.value).toBe(
+      "Report a review",
+    );
   });
 
   it("each link opens its own page", async () => {

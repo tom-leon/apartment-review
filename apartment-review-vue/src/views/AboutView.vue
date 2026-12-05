@@ -5,6 +5,7 @@
       A rental ad shows a home at its best. Here, the people who lived there tell the next tenant
       what it’s really like.
     </p>
+    <!-- TODO: replace [business name] with the registered business name. -->
     <p>
       Apartment reviews is run by [business name], in Victoria, Australia. No landlord, real-estate
       agency or advertiser is behind it.

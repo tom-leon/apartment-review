@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import AboutView from "../views/AboutView.vue";
+import ContactView from "../views/ContactView.vue";
 import HomeView from "../views/HomeView.vue";
 import MyReviewsView from "../views/MyReviewsView.vue";
 import PrivacyView from "../views/PrivacyView.vue";
@@ -34,6 +35,11 @@ const router = createRouter({
       path: "/privacy",
       name: "privacy",
       component: PrivacyView,
+    },
+    {
+      path: "/contact",
+      name: "contact",
+      component: ContactView,
     },
   ],
 });

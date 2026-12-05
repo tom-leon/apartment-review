@@ -2,6 +2,8 @@
   <footer>
     <nav aria-label="About this site">
       <RouterLink to="/about">About</RouterLink>
+      <RouterLink to="/contact">Contact</RouterLink>
+      <RouterLink to="/contact?about=review">Report a review</RouterLink>
       <RouterLink to="/terms">Terms</RouterLink>
       <RouterLink to="/privacy">Privacy</RouterLink>
     </nav>
@@ -15,8 +17,8 @@
 footer {
   margin: auto calc(-1 * var(--side)) 0;
   padding: 1.5rem var(--side);
-  border-top: 1px solid rgb(176 200 255 / 0.2);
-  background: rgb(12 23 55 / 0.8);
+  border-top: 1px solid var(--edge);
+  background: var(--glass);
   color: var(--p-surface-300);
   font-size: 0.8125rem;
   /* The links sit in the middle of the band; the credit keeps to the right-hand side. */
