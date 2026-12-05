@@ -1,0 +1,68 @@
+/*
+ * Every colour the site uses, in one place. Pages, components and theme.ts use these names, never a colour value.
+ * The falling stars in NightSky.vue are drawn by script, so their colours stay there.
+ */
+:root {
+  /* Navy, light to dark. 0 is the cream of the text and buttons. theme.ts hands these to PrimeVue as its "surface" shades. */
+  --navy-0: #fff3d1;
+  --navy-50: #f5f7ff;
+  --navy-100: #e8edfb;
+  --navy-200: #d0d9f5;
+  --navy-300: #b0bde6;
+  --navy-400: #8d9bc9;
+  --navy-500: #6676a8;
+  --navy-600: #465686;
+  --navy-700: #2c3a69;
+  --navy-800: #1a254d;
+  --navy-900: #0e1636;
+  --navy-950: #050a1f;
+
+  /* Cream buttons: resting is --navy-0, a little dimmer when hovered or pressed. */
+  --cream-hover: #f2e4bb;
+  --cream-pressed: #e4d4a6;
+
+  /* The night sky, top to bottom, and the soft blue light at the bottom edge. */
+  --sky-top: #040818;
+  --sky: #081330;
+  --sky-low: #0d2150;
+  --sky-horizon: #153466;
+  --sky-glow: rgb(46 92 168 / 0.5);
+
+  /* Dark glass: the header bar, cards, search bar and footer. A falling star still shows through. */
+  --glass: rgb(12 23 55 / 0.8);
+
+  /* Thin pale-blue edges and lines, from barely there to the edge of a box being typed in. */
+  --edge-faint: rgb(176 200 255 / 0.14);
+  --edge: rgb(176 200 255 / 0.2);
+  --edge-strong: rgb(176 200 255 / 0.35);
+  --edge-focus: rgb(176 200 255 / 0.75);
+
+  /* Darker than the modal: the boxes you type in and the ratings panel. */
+  --field: rgb(5 10 31 / 0.45);
+  --well: rgb(5 10 31 / 0.3);
+
+  /* Behind an open modal, and the shadows that lift things off the page. */
+  --backdrop: rgb(3 8 26 / 0.7);
+  --shadow: rgb(0 0 0 / 0.5);
+  --shadow-deep: rgb(0 0 0 / 0.7);
+
+  /* The colours of "really" in the headline, the start button's ring and the AI search bar. */
+  --rainbow-red: #ff5f6d;
+  --rainbow-orange: #ffb347;
+  --rainbow-yellow: #ffe66d;
+  --rainbow-green: #5ee27a;
+  --rainbow-blue: #4fc3f7;
+  --rainbow-violet: #b388ff;
+  --rainbow: linear-gradient(
+    90deg,
+    var(--rainbow-red),
+    var(--rainbow-orange),
+    var(--rainbow-yellow),
+    var(--rainbow-green),
+    var(--rainbow-blue),
+    var(--rainbow-violet)
+  );
+
+  /* The star knob of the AI switch when it is on. */
+  --star: #ffd76a;
+}

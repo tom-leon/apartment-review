@@ -70,19 +70,19 @@ function send() {
   max-width: 38rem;
   padding: 0.5rem 0.5rem 0.5rem 1.25rem;
   border-radius: 14px;
-  background: rgb(12 23 55 / 0.8);
-  box-shadow: 0 0 0 1px rgb(176 200 255 / 0.35);
+  background: var(--glass);
+  box-shadow: 0 0 0 1px var(--edge-strong);
   transition: box-shadow 0.3s;
 }
 
 .search-bar:focus-within {
-  box-shadow: 0 0 0 1px rgb(176 200 255 / 0.75);
+  box-shadow: 0 0 0 1px var(--edge-focus);
 }
 
 .search-bar.ai {
   box-shadow:
-    0 0 28px -6px rgb(179 136 255 / 0.55),
-    0 0 56px -12px rgb(79 195 247 / 0.4);
+    0 0 28px -6px color-mix(in srgb, var(--rainbow-violet) 55%, transparent),
+    0 0 56px -12px color-mix(in srgb, var(--rainbow-blue) 40%, transparent);
 }
 
 /* The rim in AI mode: the colours of “really” in the headline, slowly going round. */
@@ -100,13 +100,13 @@ function send() {
   border-radius: inherit;
   background: conic-gradient(
     from var(--turn),
-    #ff5f6d,
-    #ffb347,
-    #ffe66d,
-    #5ee27a,
-    #4fc3f7,
-    #b388ff,
-    #ff5f6d
+    var(--rainbow-red),
+    var(--rainbow-orange),
+    var(--rainbow-yellow),
+    var(--rainbow-green),
+    var(--rainbow-blue),
+    var(--rainbow-violet),
+    var(--rainbow-red)
   );
   /* Only the 2px edge is painted: the middle is cut out. */
   mask:
@@ -174,12 +174,12 @@ input::placeholder {
   width: 2.75rem;
   padding: 0.1875rem;
   border-radius: 999px;
-  background: rgb(176 200 255 / 0.16);
+  background: var(--edge-faint);
   transition: background 0.3s;
 }
 
 .ai .track {
-  background: rgb(176 200 255 / 0.3);
+  background: var(--edge-strong);
 }
 
 /* The star is the knob: it slides across and lights up. */
@@ -193,8 +193,8 @@ input::placeholder {
 }
 
 .ai .star {
-  fill: #ffd76a;
-  filter: drop-shadow(0 0 5px rgb(255 215 106 / 0.9));
+  fill: var(--star);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--star) 90%, transparent));
   transform: translateX(1.25rem) rotate(90deg);
 }
 

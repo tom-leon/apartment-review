@@ -104,7 +104,7 @@ const reviewCount = computed(() =>
   right: 0.5rem;
   padding: 0.125rem 0.375rem;
   border-radius: 4px;
-  background: rgb(255 243 209 / 0.85);
+  background: color-mix(in srgb, var(--navy-0) 85%, transparent);
   color: var(--p-surface-950);
   font-size: 0.6875rem;
   line-height: 1.4;

@@ -100,14 +100,13 @@ h1 {
   font-size: 1.4em;
   line-height: 1;
   font-weight: 400;
-  background: linear-gradient(90deg, #ff5f6d, #ffb347, #ffe66d, #5ee27a, #4fc3f7, #b388ff);
+  background: var(--rainbow);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
 
 .start-glow {
-  --rainbow: linear-gradient(90deg, #ff5f6d, #ffb347, #ffe66d, #5ee27a, #4fc3f7, #b388ff);
   position: relative;
   isolation: isolate;
   width: fit-content;

@@ -7,7 +7,7 @@
 
 /* Navy before the sky is drawn. Not on body: that would cover the sky, which sits behind the page. */
 html {
-  background: #081330;
+  background: var(--sky);
 }
 
 /* A link takes the colour of the text around it; the underline marks it. */

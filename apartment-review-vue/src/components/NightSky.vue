@@ -136,8 +136,8 @@ onBeforeUnmount(() => stopSky());
   height: 100lvh;
   pointer-events: none;
   background:
-    radial-gradient(120% 70% at 50% 112%, rgb(46 92 168 / 0.5), transparent 62%),
-    linear-gradient(180deg, #040818 0%, #081330 34%, #0d2150 68%, #153466 100%);
+    radial-gradient(120% 70% at 50% 112%, var(--sky-glow), transparent 62%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky) 34%, var(--sky-low) 68%, var(--sky-horizon) 100%);
 }
 
 .falling {
