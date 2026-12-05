@@ -48,28 +48,28 @@
           <div class="rating-row" :style="{ '--score': scoreColor(conditionRating) }">
             <label for="conditionRating">Condition</label>
             <div class="track">
-              <Slider v-model="conditionRating" :min="0" :max="100" :step="1" />
+              <Slider :modelValue="conditionRating" @update:modelValue="conditionRating = nearestFive($event)" :min="0" :max="100" :step="5" />
               <InputNumber :style="{ left: `${conditionRating}%` }" v-model="conditionRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Condition score`" />
             </div>
           </div>
           <div class="rating-row" :style="{ '--score': scoreColor(quietnessRating) }">
             <label for="quietnessRating">Quietness</label>
             <div class="track">
-              <Slider v-model="quietnessRating" :min="0" :max="100" :step="1" />
+              <Slider :modelValue="quietnessRating" @update:modelValue="quietnessRating = nearestFive($event)" :min="0" :max="100" :step="5" />
               <InputNumber :style="{ left: `${quietnessRating}%` }" v-model="quietnessRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Quietness score`" />
             </div>
           </div>
           <div class="rating-row" :style="{ '--score': scoreColor(locationRating) }">
             <label for="locationRating">Location</label>
             <div class="track">
-              <Slider v-model="locationRating" :min="0" :max="100" :step="1" />
+              <Slider :modelValue="locationRating" @update:modelValue="locationRating = nearestFive($event)" :min="0" :max="100" :step="5" />
               <InputNumber :style="{ left: `${locationRating}%` }" v-model="locationRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Location score`" />
             </div>
           </div>
           <div class="rating-row" :style="{ '--score': scoreColor(landlordRating) }">
             <label for="landlordRating">Landlord</label>
             <div class="track">
-              <Slider v-model="landlordRating" :min="0" :max="100" :step="1" />
+              <Slider :modelValue="landlordRating" @update:modelValue="landlordRating = nearestFive($event)" :min="0" :max="100" :step="5" />
               <InputNumber :style="{ left: `${landlordRating}%` }" v-model="landlordRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Landlord score`" />
             </div>
           </div>
@@ -160,6 +160,11 @@ const hasDraft = computed(
     [landlordRating, locationRating, conditionRating, quietnessRating].some((r) => r.value !== 100),
 );
 defineExpose({ hasDraft });
+
+/** The bar stops at every 5, also after a score in between was typed in. */
+function nearestFive(score: number | number[]) {
+  return Math.round((score as number) / 5) * 5;
+}
 
 // The most characters a review can have (the server refuses more). More can be typed, but not posted.
 const REVIEW_LIMIT = 2000;
@@ -473,7 +478,8 @@ legend {
 .rating-row .p-slider::before {
   content: "";
   position: absolute;
-  inset: -12px 0;
+  /* Also 10px past each end, where the handle sits at 0 and 100: a click there reaches them. */
+  inset: -12px -10px;
 }
 
 /* Glide to a clicked spot; off while dragging so the handle keeps up with the mouse. */
