@@ -33,6 +33,12 @@ def test_the_photo_link_asks_for_an_error_instead_of_a_grey_blank_picture():
     assert parse_qs(urlsplit(url).query)["return_error_code"] == ["true"]
 
 
+def test_the_photo_looks_a_little_upward_so_parked_cars_take_up_less_of_it():
+    url = street_view_photo_url("1 Test St, Sydney", "k1")
+
+    assert parse_qs(urlsplit(url).query)["pitch"] == ["15"]
+
+
 @pytest.mark.parametrize("api_key", [None, ""])
 def test_there_is_no_photo_link_without_a_google_key(api_key):
     assert street_view_photo_url("1 Test St, Sydney", api_key) is None

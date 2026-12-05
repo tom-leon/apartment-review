@@ -20,6 +20,8 @@ def street_view_photo_url(address: str, api_key: Optional[str]) -> Optional[str]
             "location": address,
             # Street-level photos only, not the inside of a shop next door
             "source": "outdoor",
+            # Tilted up a little, so cars parked in front take up less of the photo
+            "pitch": "15",
             # 404 instead of a grey "no imagery" picture, so the page can tell
             "return_error_code": "true",
             "key": api_key,
