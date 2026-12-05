@@ -29,6 +29,24 @@ def test_the_sample_data_has_one_review_waiting_to_be_checked(db):
     assert db.query(Review).filter(Review.status == "pending").count() == 1
 
 
+def test_at_least_half_of_the_sample_reviews_show_the_day_they_were_posted(db):
+    seed_database(db)
+
+    reviews = db.query(Review).all()
+    with_a_day = [review for review in reviews if review.posted_on]
+
+    assert len(with_a_day) * 2 >= len(reviews)
+
+
+def test_the_sample_data_has_one_long_review_written_in_paragraphs(db):
+    seed_database(db)
+
+    longest = max(db.query(Review).all(), key=lambda review: len(review.content))
+
+    assert 1500 < len(longest.content) <= 2000  # 2,000 is the most the form takes
+    assert "\n\n" in longest.content
+
+
 def test_loading_the_sample_data_says_how_many_rows_it_added(db):
     seeded = seed_database(db).unwrap()
 
