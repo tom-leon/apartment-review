@@ -1,7 +1,8 @@
 from models import Apartment
+from tests.test_auth import sign_in
 
 
-def test_adding_an_apartment_gives_it_back(client):
+def test_nobody_can_add_an_apartment_with_made_up_details(client, db):
     response = client.post(
         "/apartment",
         json={
@@ -12,30 +13,13 @@ def test_adding_an_apartment_gives_it_back(client):
         },
     )
 
-    assert response.status_code == 200
-    body = response.json()
-    assert body["city"] == "Sydney"
-    assert "uid" in body
-    assert "latitude" not in body
-    assert "longitude" not in body
-
-
-def test_an_apartment_without_a_city_is_refused(client):
-    response = client.post(
-        "/apartment",
-        json={
-            "country": "Australia",
-            "country_code": "AU",
-            "display_name": "1 Test St, Sydney, Australia",
-        },
-    )
-
-    assert response.status_code == 422
+    assert response.status_code == 404
+    assert db.query(Apartment).count() == 0
 
 
 def test_the_local_website_is_allowed_to_talk_to_the_app(client):
     response = client.options(
-        "/apartment",
+        "/apartments/from-osm",
         headers={
             "Origin": "http://localhost:5173",
             "Access-Control-Request-Method": "POST",
@@ -49,7 +33,7 @@ def test_the_local_website_is_allowed_to_talk_to_the_app(client):
 
 def test_an_unknown_website_is_not_allowed_to_talk_to_the_app(client):
     response = client.options(
-        "/apartment",
+        "/apartments/from-osm",
         headers={
             "Origin": "https://evil.example",
             "Access-Control-Request-Method": "POST",
@@ -75,7 +59,15 @@ PICKED_ADDRESS = {
 }
 
 
-def test_picking_an_address_creates_its_apartment(client, db):
+def test_someone_who_is_not_signed_in_cannot_add_an_apartment(client, db):
+    response = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
+
+    assert response.status_code == 401
+    assert db.query(Apartment).count() == 0
+
+
+def test_picking_an_address_creates_its_apartment(client, db, google_accounts):
+    sign_in(client, google_accounts)
     response = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
 
     assert response.status_code == 201
@@ -88,9 +80,22 @@ def test_picking_an_address_creates_its_apartment(client, db):
     assert apartment.country_code == "AU"
 
 
-def test_picking_the_same_address_again_returns_the_same_apartment(client, db):
+def test_picking_the_same_address_again_returns_the_same_apartment(
+    client, db, google_accounts
+):
+    sign_in(client, google_accounts)
     first = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
     second = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
 
     assert second.json()["uid"] == first.json()["uid"]
     assert db.query(Apartment).count() == 1
+
+
+def test_an_address_longer_than_any_real_one_is_refused(client, db, google_accounts):
+    sign_in(client, google_accounts)
+    response = client.post(
+        "/apartments/from-osm", json={**PICKED_ADDRESS, "display_name": "x" * 501}
+    )
+
+    assert response.status_code == 422
+    assert db.query(Apartment).count() == 0

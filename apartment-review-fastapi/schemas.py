@@ -27,28 +27,12 @@ class OSMAddressData(BaseModel):
 
     class Config:
         populate_by_name = True
+        # Every text part of the address; real ones are far shorter.
+        str_max_length = 500
 
     def get_city(self) -> str:
         """Get city name, trying different OSM fields"""
         return self.city or self.town or self.village or "Unknown"
-
-
-class ApartmentCreate(BaseModel):
-    """Schema for creating an apartment"""
-
-    osm_type: Optional[str] = None
-    osm_id: Optional[int] = None
-    osm_class: Optional[str] = None
-
-    street: Optional[str] = None
-    house_number: Optional[str] = None
-    city: str
-    state: Optional[str] = None
-    postcode: Optional[str] = None
-    country: str
-    country_code: str
-
-    display_name: str
 
 
 class ApartmentResponse(BaseModel):
