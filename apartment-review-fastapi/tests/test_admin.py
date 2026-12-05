@@ -71,21 +71,112 @@ def test_an_admin_sees_the_reviews_on_the_admin_page(client, db, google_accounts
     assert "Mould in the bathroom" in response.text
 
 
-def test_an_admin_can_delete_a_review(client, db, google_accounts):
+def test_an_admin_deletes_a_review_with_one_click(client, db, google_accounts):
     sign_in_as_admin(client, db, google_accounts)
     review = add_review(db, "Mould in the bathroom")
 
-    client.delete(f"/admin/review/delete?pks={review.uid}")
+    client.post(f"/admin/review/remove/{review.uid}")
 
     assert db.query(Review).count() == 0
 
 
-def test_an_admin_can_switch_a_feature_on(client, db, google_accounts):
+def test_an_admin_hides_a_review_with_one_click_and_shows_it_again(
+    client, db, google_accounts
+):
+    sign_in_as_admin(client, db, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+
+    client.post(f"/admin/review/flip/{review.uid}")
+    db.refresh(review)
+    assert review.status != "published"
+
+    client.post(f"/admin/review/flip/{review.uid}")
+    db.refresh(review)
+    assert review.status == "published"
+
+
+def test_an_admin_fixes_a_review_s_words_right_in_the_list(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    review = add_review(db, "Mould in the bathroom, call 0400 000 000")
+
+    client.post(
+        f"/admin/review/save/{review.uid}", data={"content": "Mould in the bathroom"}
+    )
+
+    db.refresh(review)
+    assert review.content == "Mould in the bathroom"
+
+
+def test_an_admin_makes_someone_an_admin_with_one_click(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    someone = User(name="Sam", email="sam@example.com", google_sub="sam")
+    db.add(someone)
+    db.commit()
+
+    client.post(f"/admin/user/flip/{someone.uid}")
+
+    db.refresh(someone)
+    assert someone.is_admin is True
+
+
+def test_the_lists_have_no_tick_boxes_edit_buttons_or_actions_menu(
+    client, db, google_accounts
+):
+    sign_in_as_admin(client, db, google_accounts)
+    add_review(db, "Mould in the bathroom")
+
+    for page in ["review", "user", "apartment", "feature-flag"]:
+        html = client.get(f"/admin/{page}/list").text
+        assert "select-box" not in html
+        assert "fa-pen-to-square" not in html
+        assert "Actions" not in html
+
+
+def test_someone_who_is_not_an_admin_cannot_hide_a_review(client, db, google_accounts):
+    sign_in(client, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+
+    client.post(f"/admin/review/flip/{review.uid}")
+
+    db.refresh(review)
+    assert review.status == "published"
+
+
+def test_an_admin_flips_a_feature_on_and_off_with_one_click_each(
+    client, db, google_accounts
+):
     sign_in_as_admin(client, db, google_accounts)
     db.add(FeatureFlag(name="coffee"))
     db.commit()
 
-    client.post("/admin/feature-flag/edit/coffee", data={"enabled": "y"})
-
+    page = client.post("/admin/feature-flag/flip/coffee")
     db.expire_all()
     assert db.get(FeatureFlag, "coffee").enabled is True
+    assert page.status_code == 200
+    assert "coffee" in page.text
+
+    client.post("/admin/feature-flag/flip/coffee")
+    db.expire_all()
+    assert db.get(FeatureFlag, "coffee").enabled is False
+
+
+def test_the_feature_list_shows_a_switch_for_each_feature(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    db.add(FeatureFlag(name="coffee"))
+    db.commit()
+
+    page = client.get("/admin/feature-flag/list").text
+
+    assert 'action="flip/coffee"' in page
+    assert "form-switch" in page
+
+
+def test_someone_who_is_not_an_admin_cannot_flip_a_feature(client, db, google_accounts):
+    sign_in(client, google_accounts)
+    db.add(FeatureFlag(name="coffee"))
+    db.commit()
+
+    client.post("/admin/feature-flag/flip/coffee")
+
+    db.expire_all()
+    assert db.get(FeatureFlag, "coffee").enabled is False

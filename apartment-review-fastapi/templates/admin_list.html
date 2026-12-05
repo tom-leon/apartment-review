@@ -1,0 +1,64 @@
+{# The admin lists: a search box, a plain table and page numbers. Every change is made
+   right in its row, so there are no tick boxes, Actions menu or edit icons. #}
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">{{ model_view.name_plural }}</h3>
+      {% if model_view.column_searchable_list %}
+      <div class="ms-auto input-group w-auto">
+        <input id="search-input" type="text" class="form-control"
+          data-search-auto-submit="{{ 'true' if model_view.search_auto_submit else 'false' }}"
+          placeholder="{{ _('Search') }}: {{ model_view.search_placeholder() }}"
+          value="{{ request.query_params.get('search', '') }}">
+        <button id="search-button" class="btn" type="button">{{ _("Search") }}</button>
+        <button id="search-reset" class="btn" type="button"
+          {% if not request.query_params.get('search') %}disabled{% endif %}>
+          <i class="fa-solid fa-times"></i>
+        </button>
+      </div>
+      {% endif %}
+    </div>
+    <div class="table-responsive">
+      <table class="table card-table table-vcenter">
+        <thead>
+          <tr>
+            {% for name in model_view._list_prop_names %}
+            {% set label = model_view._column_labels.get(name, name) %}
+            <th>
+              {% if name in model_view._sort_fields %}
+              {% set ascending = request.query_params.get("sortBy") == name and request.query_params.get("sort") == "asc" %}
+              <a href="{{ request.url.include_query_params(sortBy=name, sort='desc' if ascending else 'asc') }}">{{ label }}</a>
+              {% else %}
+              {{ label }}
+              {% endif %}
+            </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in pagination.rows %}
+          <tr>
+            {% for name in model_view._list_prop_names %}
+            {% set value, formatted_value = model_view.get_list_value(row, name, request) %}
+            <td>{{ formatted_value }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer d-flex align-items-center">
+      <p class="m-0 text-muted">{{ pagination.count }} in total</p>
+      <ul class="pagination m-0 ms-auto">
+        {% for page_control in pagination.page_controls %}
+        <li class="page-item {% if page_control.number == pagination.page %}active{% endif %}">
+          <a class="page-link" href="{{ page_control.url }}">{{ page_control.number }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
