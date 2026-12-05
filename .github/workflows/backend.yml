@@ -6,6 +6,10 @@ on:
     paths:
       - "apartment-review-fastapi/**"
       - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "apartment-review-fastapi/**"
+      - ".github/workflows/backend.yml"
 
 jobs:
   test:
@@ -24,6 +28,7 @@ jobs:
 
   deploy:
     needs: test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     concurrency: backend-production
     steps:

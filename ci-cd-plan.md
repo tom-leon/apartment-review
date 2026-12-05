@@ -9,11 +9,11 @@
 
 ## Progress
 
-![](https://img.shields.io/badge/PROGRESS-5%2F7_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-31%2F40-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/CI_ON_MAIN-GREEN-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/PRODUCTION-LIVE-2ea44f?style=for-the-badge)
+![](https://img.shields.io/badge/PROGRESS-5%2F7_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-36%2F40-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/CI_ON_MAIN-GREEN-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/PRODUCTION-LIVE-2ea44f?style=for-the-badge)
 
 ```
 TASKS   🟩🟩🟩🟩🟩⬜⬜   5 / 7
-STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜   31 / 40
+STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜   36 / 40
 ```
 
 | # | Task | Status | Steps |
@@ -24,7 +24,7 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜�
 | 4 | Pulumi points at the monorepo | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩🟩🟩🟩🟩 9/9 |
 | 5 | **First production deploy (manual)** | ![](https://img.shields.io/badge/IN_PROGRESS-f0ad4e?style=flat-square) | 🟩🟩🟩🟩🟩⬜ 5/6 |
 | 6 | Backend deploy job | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩 4/4 |
-| 7 | Dependabot | ![](https://img.shields.io/badge/READY-0969da?style=flat-square) | ⬜⬜⬜⬜⬜⬜ 0/6 |
+| 7 | Dependabot | ![](https://img.shields.io/badge/IN_PROGRESS-f0ad4e?style=flat-square) | 🟩🟩🟩🟩🟩⬜ 5/6 |
 
 **Milestones**
 
@@ -39,7 +39,7 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜�
 - ✅ First automatic backend deploy from CI 2026-11-27, run 45852774559
 - ✅ Production live 2026-11-27: https://apartment-review.pages.dev + https://apartment-review-backend-dvibp.ondigitalocean.app
 
-**🔵 Next: Task 7, Dependabot. Task 5 step 6 (Cloudflare build filter) is optional and still open.**
+**🔴 Next: Task 7 step 6, check that Dependabot shows the three ecosystems and its first PRs (files pushed 2026-12-06). Task 5 step 6 (Cloudflare build filter) is optional and still open.**
 
 - The one manual task: dashboard clicks and real API tokens.
 - Run from `infra/`.
@@ -756,9 +756,9 @@ gh variable set DO_APP_ID -R tom-leon/apartment-review --body "$(pulumi stack ou
 
 ---
 
-## 🔵 Task 7: Dependabot
+## 🟡 Task 7: Dependabot
 
-![](https://img.shields.io/badge/TASK_7-READY-0969da?style=for-the-badge) ⬜⬜⬜⬜⬜⬜ **0/6** · can be done any time after Task 3
+![](https://img.shields.io/badge/TASK_7-IN_PROGRESS-f0ad4e?style=for-the-badge) 🟩🟩🟩🟩🟩⬜ **5/6** · pushed 2026-12-06
 
 - Dependabot is GitHub's free bot. It opens a pull request whenever a dependency has a new version or a security fix.
 - It only works through PRs, so this is the one place PRs come back.
@@ -774,7 +774,7 @@ gh variable set DO_APP_ID -R tom-leon/apartment-review --body "$(pulumi stack ou
 - The workflows must also run on `pull_request` so Dependabot's PRs get tested.
 - The backend `deploy` job must not run on those PRs.
 
-- [ ] 🔲 **Step 1: Write the Dependabot config**
+- [x] ✅ **Step 1: Write the Dependabot config** — 2026-12-06
 
 ```yaml
 version: 2
@@ -796,7 +796,7 @@ updates:
 - The third entry bumps the `@v7`/`@v10.3.3` pins in the workflows themselves.
 - Weekly keeps it to one batch of PRs on a Monday rather than a trickle.
 
-- [ ] 🔲 **Step 2: Let both workflows run on pull requests too**
+- [x] ✅ **Step 2: Let both workflows run on pull requests too** — 2026-12-06
   - In both `backend.yml` and `frontend.yml`, the `on:` block becomes (same `paths` as before):
 
 ```yaml
@@ -814,7 +814,7 @@ on:
 
 - Frontend: the `apartment-review-vue/**` and `frontend.yml` paths.
 
-- [ ] 🔲 **Step 3: Keep the deploy job off PRs**
+- [x] ✅ **Step 3: Keep the deploy job off PRs** — 2026-12-06
   - In `backend.yml`, add one line to the `deploy` job so it only runs for pushes to `main`, never for a PR:
 
 ```yaml
@@ -826,11 +826,11 @@ on:
 
 - Dependabot PR runs also don't get repository secrets. Without this line the deploy step would fail on every bump anyway.
 
-- [ ] 🔲 **Step 4: Check the YAML parses**
+- [x] ✅ **Step 4: Check the YAML parses** — 2026-12-06, `ok` three times
   - Run: `for f in .github/dependabot.yml .github/workflows/*.yml; do python3 -c "import yaml,sys; yaml.safe_load(open('$f'))" && echo "ok $f"; done`
   - Expected: `ok` three times.
 
-- [ ] 🔲 **Step 5: Commit and push to `main`**
+- [x] ✅ **Step 5: Commit and push to `main`** — pushed 2026-12-06
   - Message: `add dependabot for npm, uv and github actions`
 
 - [ ] 🔲 **Step 6: Verify**

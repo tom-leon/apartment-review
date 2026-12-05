@@ -6,6 +6,10 @@ on:
     paths:
       - "apartment-review-vue/**"
       - ".github/workflows/frontend.yml"
+  pull_request:
+    paths:
+      - "apartment-review-vue/**"
+      - ".github/workflows/frontend.yml"
 
 jobs:
   build:
