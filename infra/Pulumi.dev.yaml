@@ -14,4 +14,6 @@ config:
     secure: v1:299z6u5o35GRO3Ze:RFFaYz1DTafgKGAyVuYG8oEGmC2P6vV5ryzc7SYyjPNgVXj8z9M6Rf/sIlOs2eLOhszQRxfklBASLfqav7Gt50zSN8IcAz7m2P4Ms4Wd2E1RLot5MmBt
   apartment-review-infra:sessionSecret:
     secure: v1:12fE/SC/QkyZKAOM:o54+bW5NwtRXKgn6lWpR5/NO9z6yimeSeviE4q5t2htfN5+ORof7hJlN/iWagcx+6/7X1vKaNiOFR7hJaVW/9JY/oIvEs3np4JLnIuPchzE=
+  apartment-review-infra:googleMapsApiKey:
+    secure: v1:/H09DsfbP6PqWnMF:I39uPu28F2i0UhNsohD9RbEqFxZ2A86wWAYczxJdHSGhElNAXq3SMoW6ldmS+TPhrhAFg0JEBw==
 encryptionsalt: v1:ZZrpHNsCyzg=:v1:YSWDh8kD/iNw0jki:BIVxBtB8jwVKfl6RZnOGaLS16u9aSw==
