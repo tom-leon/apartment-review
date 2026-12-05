@@ -76,19 +76,13 @@ export default definePreset(Aura, {
         },
       },
     },
-    // Slider: a thicker rounded track, and a cream handle shaped as a tall rounded rectangle instead of Aura's circle.
+    // Slider: a thicker rounded track, and Aura's round handle in cream.
     slider: {
       track: { size: "6px", borderRadius: "999px", background: "var(--edge-faint)" },
       handle: {
-        width: "14px",
-        height: "24px",
-        borderRadius: "4px",
         background: "{primary.active.color}",
         hoverBackground: "{primary.active.color}",
         content: {
-          width: "10px",
-          height: "20px",
-          borderRadius: "3px",
           hoverBackground: "{surface.0}",
           shadow: "0 1px 4px var(--shadow)",
         },

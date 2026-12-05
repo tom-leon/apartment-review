@@ -140,10 +140,10 @@ const isVisible = ref(props.visible);
 // The picked search result, or plain text while the visitor is still typing.
 const address = ref<Place | string>("");
 const unitNumber = ref("");
-const landlordRating = ref(50);
-const locationRating = ref(50);
-const conditionRating = ref(50);
-const quietnessRating = ref(50);
+const landlordRating = ref(100);
+const locationRating = ref(100);
+const conditionRating = ref(100);
+const quietnessRating = ref(100);
 const reviewText = ref("");
 const showPostDate = ref(false);
 const filteredAddresses = ref<Place[]>([]);
@@ -156,7 +156,7 @@ const askedToSignIn = ref(false);
 const hasDraft = computed(
   () =>
     Boolean(address.value || unitNumber.value || reviewText.value) ||
-    [landlordRating, locationRating, conditionRating, quietnessRating].some((r) => r.value !== 50),
+    [landlordRating, locationRating, conditionRating, quietnessRating].some((r) => r.value !== 100),
 );
 defineExpose({ hasDraft });
 
@@ -251,10 +251,10 @@ async function submitReview() {
 function resetForm() {
   address.value = "";
   unitNumber.value = "";
-  landlordRating.value = 50;
-  locationRating.value = 50;
-  conditionRating.value = 50;
-  quietnessRating.value = 50;
+  landlordRating.value = 100;
+  locationRating.value = 100;
+  conditionRating.value = 100;
+  quietnessRating.value = 100;
   reviewText.value = "";
   showPostDate.value = false;
   filteredAddresses.value = [];
@@ -404,7 +404,8 @@ legend {
 
 /* The four sliders share a darker panel instead of a frame line. */
 .rating-panel {
-  padding: 0.25rem 1.25rem 1.25rem;
+  /* Wider on the right: at 100 the score's typing box hangs past the end of the track. */
+  padding: 0.25rem 1.75rem 1.25rem 1.25rem;
   border-radius: 8px;
   background: var(--well);
 }
