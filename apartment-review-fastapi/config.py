@@ -37,3 +37,7 @@ session_secret = os.getenv("SESSION_SECRET") or secrets.token_hex(32)
 # Secure flag on the session cookie, so browsers only send it over HTTPS. Production
 # sets it to "true"; leave it unset for http://localhost.
 session_https_only = os.getenv("SESSION_HTTPS_ONLY", "false").lower() == "true"
+
+# Opens the admin page to anyone, signed in or not. Only the local docker-compose.yml
+# sets it to "true"; never set it on the live site.
+admin_without_sign_in = os.getenv("ADMIN_WITHOUT_SIGN_IN", "false").lower() == "true"

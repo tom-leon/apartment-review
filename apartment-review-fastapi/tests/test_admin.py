@@ -1,5 +1,6 @@
 import pytest
 
+import admin
 import main
 from models import Apartment, FeatureFlag, Review, User
 from tests.test_auth import sign_in
@@ -36,6 +37,14 @@ def add_review(db, content):
 
 def test_someone_who_is_not_signed_in_cannot_open_the_admin_page(client):
     assert client.get("/admin/review/list").status_code == 403
+
+
+def test_on_your_own_computer_the_admin_page_can_open_without_signing_in(
+    client, monkeypatch
+):
+    monkeypatch.setattr(admin, "admin_without_sign_in", True)
+
+    assert client.get("/admin/review/list").status_code == 200
 
 
 def test_a_signed_in_person_who_is_not_an_admin_cannot_open_the_admin_page(

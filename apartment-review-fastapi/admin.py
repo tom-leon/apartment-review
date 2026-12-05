@@ -9,6 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from starlette.requests import Request
 from starlette.responses import Response
 
+from config import admin_without_sign_in
 from models import Apartment, FeatureFlag, Review, User
 
 
@@ -21,6 +22,8 @@ class AdminsOnly(AuthenticationBackend):
         self.session_maker = session_maker
 
     async def authenticate(self, request: Request) -> Response | bool:
+        if admin_without_sign_in:
+            return True
         user_uid = request.session.get("user_uid")
         with self.session_maker() as db:
             user = db.get(User, UUID(user_uid)) if user_uid else None
