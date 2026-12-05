@@ -118,10 +118,13 @@ function day(postedOn: string) {
   padding-bottom: 0;
 }
 
-/* The form's darker panel and its coloured bars, with nothing to drag. */
+/* The form's darker panel and its coloured bars, with nothing to drag.
+   It keeps its own height, and stays in view beside a long review while that is read. */
 .scores {
+  position: sticky;
+  top: 0;
+  align-self: start;
   display: grid;
-  align-content: start;
   gap: 1.25rem;
   padding: 1.25rem;
   border-radius: 8px;
@@ -172,6 +175,10 @@ small {
 @media (max-width: 48rem) {
   .review {
     grid-template-columns: 1fr;
+  }
+
+  .scores {
+    position: static;
   }
 }
 </style>
