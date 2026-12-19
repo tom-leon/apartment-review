@@ -14,6 +14,7 @@ class OSMAddressData(BaseModel):
     # Address components
     street: Optional[str] = Field(default=None, alias="road")
     house_number: Optional[str] = None
+    suburb: Optional[str] = None
     city: Optional[str] = None
     town: Optional[str] = None  # OSM sometimes uses 'town' instead of 'city'
     village: Optional[str] = None  # OSM sometimes uses 'village' instead of 'city'
@@ -133,6 +134,7 @@ class RecentApartmentResponse(BaseModel):
     uid: UUID
     house_number: Optional[str]
     street: Optional[str]
+    suburb: Optional[str]
     city: str
     state: Optional[str]
     postcode: Optional[str]

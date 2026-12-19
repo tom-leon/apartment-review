@@ -25,10 +25,13 @@ def maps_key(client):
     return use
 
 
-def add_apartment(db, house_number, street, city="Melbourne", postcode="3065"):
+def add_apartment(
+    db, house_number, street, city="Melbourne", postcode="3065", suburb="Fitzroy"
+):
     apartment = Apartment(
         house_number=house_number,
         street=street,
+        suburb=suburb,
         city=city,
         state="Victoria",
         postcode=postcode,
@@ -95,6 +98,7 @@ def test_recent_describes_a_reviewed_apartment_without_saying_who_reviewed_it(
             "uid": str(apartment.uid),
             "house_number": "12",
             "street": "Brunswick Street",
+            "suburb": "Fitzroy",
             "city": "Melbourne",
             "state": "Victoria",
             "postcode": "3065",

@@ -34,6 +34,7 @@ class Apartment(SQLModel, table=True):
     # Address components (normalized from OSM)
     street: Optional[str] = Field(default=None, max_length=255, index=True)
     house_number: Optional[str] = Field(default=None, max_length=50)
+    suburb: Optional[str] = Field(default=None, max_length=100)
     city: str = Field(max_length=100, index=True)
     state: Optional[str] = Field(default=None, max_length=100)
     postcode: Optional[str] = Field(default=None, max_length=20, index=True)

@@ -8,6 +8,7 @@ const brunswick: RecentApartment = {
   uid: "a1",
   house_number: "12",
   street: "Brunswick Street",
+  suburb: "Fitzroy",
   city: "Melbourne",
   state: "Victoria",
   postcode: "3065",
@@ -60,7 +61,7 @@ describe("ReadReviewsModal", () => {
     const modal = await openModal();
 
     expect(modal.find(".p-dialog-title").text()).toBe("12 Brunswick Street");
-    expect(modal.find(".summary").text()).toBe("Melbourne Victoria 306561 / 1002 reviews");
+    expect(modal.find(".summary").text()).toBe("Fitzroy Victoria 306561 / 1002 reviews");
     expect(modal.findAll(".words").map((words) => words.text())).toEqual([
       "Clean, but the road noise never stops.",
       "Mould in the bathroom every winter.",

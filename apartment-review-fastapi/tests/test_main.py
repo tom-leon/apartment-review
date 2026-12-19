@@ -75,6 +75,7 @@ def test_picking_an_address_creates_its_apartment(client, db, google_accounts):
     assert response.json()["uid"] == str(apartment.uid)
     assert apartment.street == "Smith Street"
     assert apartment.house_number == "12"
+    assert apartment.suburb == "Newtown"
     assert apartment.city == "Sydney"
     assert apartment.postcode == "2042"
     assert apartment.country_code == "AU"

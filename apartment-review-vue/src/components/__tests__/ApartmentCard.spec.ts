@@ -8,6 +8,7 @@ const brunswick: RecentApartment = {
   uid: "a1",
   house_number: "12",
   street: "Brunswick Street",
+  suburb: "Fitzroy",
   city: "Melbourne",
   state: "Victoria",
   postcode: "3065",
@@ -30,10 +31,16 @@ describe("ApartmentCard", () => {
     const card = mountCard();
 
     expect(card.find(".address").text()).toBe("12 Brunswick Street");
-    expect(card.find(".suburb").text()).toBe("Melbourne Victoria 3065");
+    expect(card.find(".suburb").text()).toBe("Fitzroy Victoria 3065");
     expect(card.find(".score").text()).toBe("72 / 100");
     expect(card.find(".review-count").text()).toBe("3 reviews");
     expect(card.find(".quote").text()).toBe("“Great light, but repairs took six weeks.”");
+  });
+
+  it("shows the city when the place was saved without its suburb", () => {
+    const card = mountCard({ suburb: null });
+
+    expect(card.find(".suburb").text()).toBe("Melbourne Victoria 3065");
   });
 
   it("says “1 review” when there is only one", () => {

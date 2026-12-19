@@ -197,6 +197,7 @@ def seed_database(db: Session) -> Seeded:
         Apartment(
             house_number=house_number,
             street=street,
+            suburb=suburb,
             city=city,
             state=state,
             postcode=postcode,

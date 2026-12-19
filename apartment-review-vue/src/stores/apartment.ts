@@ -16,6 +16,8 @@ export interface RecentApartment {
   uid: string;
   house_number: string | null;
   street: string | null;
+  /** null for places saved before suburbs were kept. */
+  suburb: string | null;
   city: string;
   state: string | null;
   postcode: string | null;
@@ -34,9 +36,9 @@ export function streetAddress({ house_number, street, display_name }: RecentApar
   return house_number ? `${house_number} ${street}` : street;
 }
 
-/** "Melbourne Victoria 3065"; empty when the street is unknown, as the full address already says it. */
-export function suburbOf({ street, city, state, postcode }: RecentApartment) {
-  return street ? [city, state, postcode].filter(Boolean).join(" ") : "";
+/** "Fitzroy Victoria 3065" (the city when the suburb is unknown); empty when the street is unknown, as the full address already says it. */
+export function suburbOf({ street, suburb, city, state, postcode }: RecentApartment) {
+  return street ? [suburb ?? city, state, postcode].filter(Boolean).join(" ") : "";
 }
 
 export const useApartmentStore = defineStore("apartment", () => {
