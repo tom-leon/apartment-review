@@ -32,6 +32,10 @@ HTTP_ERRORS = {
         status.HTTP_409_CONFLICT,
         "You have already reviewed this apartment",
     ),
+    ReviewError.TOO_MANY_TODAY: (
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        "You have reached today's limit of reviews. Try again tomorrow",
+    ),
 }
 
 

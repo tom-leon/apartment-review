@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from config import database_url
 from database import SessionLocal
+from controllers.apartments import page_address
 from models import Apartment, Review, User
 
 # No Google account has an ID like this, so nobody can sign in as a sample reviewer.
@@ -232,6 +233,9 @@ def seed_database(db: Session) -> Seeded:
             text,
         ) in _REVIEWS
     ]
+
+    for apartment in apartments:
+        apartment.slug = page_address(db, apartment)
 
     db.add_all(reviewers + apartments)
     db.flush()  # reviewers and apartments first: reviews point at them

@@ -495,3 +495,54 @@ def test_after_deleting_your_account_you_are_no_longer_signed_in(as_tenant):
 def test_deleting_an_account_needs_sign_in(client, tenant, db):
     assert client.delete("/auth/me").status_code == 401
     assert db.query(User).count() == 1
+
+
+def add_place(db, house_number):
+    place = Apartment(
+        house_number=house_number,
+        street="Long Road",
+        city="Sydney",
+        country="Australia",
+        country_code="AU",
+        display_name=f"{house_number} Long Road, Sydney, Australia",
+    )
+    db.add(place)
+    db.commit()
+    db.refresh(place)
+    return place
+
+
+def test_the_eleventh_review_in_one_day_has_to_wait_until_tomorrow(
+    as_tenant, db, tenant
+):
+    for number in range(10):
+        add_review(db, add_place(db, str(number)), tenant)
+
+    response = post_review(as_tenant, add_place(db, "99").uid, content="One more.")
+
+    assert response.status_code == 429
+    assert db.query(Review).count() == 10
+
+
+def test_reviews_from_before_today_do_not_count_towards_the_daily_limit(
+    as_tenant, db, tenant
+):
+    for number in range(10):
+        add_review(
+            db, add_place(db, str(number)), tenant, created_at=datetime(2026, 1, 1)
+        )
+
+    response = post_review(as_tenant, add_place(db, "99").uid, content="One more.")
+
+    assert response.status_code == 201
+
+
+def test_another_person_can_still_post_when_someone_reached_the_daily_limit(
+    as_other_tenant, db, tenant
+):
+    for number in range(10):
+        add_review(db, add_place(db, str(number)), tenant)
+
+    response = post_review(as_other_tenant, add_place(db, "99").uid, content="Mine.")
+
+    assert response.status_code == 201

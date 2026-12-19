@@ -30,3 +30,39 @@ def test_a_new_database_starts_with_the_coffee_link_switched_off(alembic_config)
     with engine.connect() as connection:
         rows = connection.execute(sa.text("SELECT name, enabled FROM feature_flag"))
         assert [tuple(row) for row in rows] == [("coffee", False)]
+
+
+def test_places_saved_before_rental_pages_each_get_their_own_page_address(
+    alembic_config,
+):
+    command.upgrade(alembic_config, "b7c2e9d4a1f3")
+    engine = sa.create_engine(alembic_config.get_main_option("sqlalchemy.url"))
+    with engine.begin() as connection:
+        for number, house_number in enumerate(["12", "5/12"]):
+            connection.execute(
+                sa.text(
+                    "INSERT INTO apartment (uid, house_number, street, suburb, city, "
+                    "state, postcode, country, country_code, display_name, "
+                    "created_at, updated_at) VALUES (:uid, :house_number, "
+                    "'Smith Street', 'Fitzroy', 'Melbourne', 'Victoria', :postcode, "
+                    "'Australia', 'AU', 'somewhere', :day, :day)"
+                ),
+                {
+                    "uid": f"0000000000000000000000000000000{number}",
+                    "house_number": house_number,
+                    "postcode": "3065",
+                    "day": f"2026-01-0{number + 1}",
+                },
+            )
+    engine.dispose()
+
+    command.upgrade(alembic_config, "head")
+
+    with engine.connect() as connection:
+        rows = connection.execute(
+            sa.text("SELECT slug FROM apartment ORDER BY created_at")
+        )
+        assert [row[0] for row in rows] == [
+            "12-smith-street-fitzroy-victoria-3065",
+            "12-smith-street-fitzroy-victoria-3065-2",
+        ]

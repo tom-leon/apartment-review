@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 from returns.result import Failure, Result, Success
 from sqlalchemy.orm import Session
@@ -27,6 +27,11 @@ class ReviewError(Enum):
     NOT_OWNER = "not_owner"
     NO_APARTMENT = "no_apartment"
     ALREADY_REVIEWED = "already_reviewed"
+    TOO_MANY_TODAY = "too_many_today"
+
+
+# Far more than a tenant writes in a day; stops one account filling the site with junk.
+REVIEWS_A_DAY = 10
 
 
 def create_review(
@@ -37,6 +42,16 @@ def create_review(
         return Failure(ReviewError.NO_APARTMENT)
     if get_user_review_for_apartment(db, review_data.apartment_uid, user_uid):
         return Failure(ReviewError.ALREADY_REVIEWED)
+    posted_today = (
+        db.query(Review)
+        .filter(
+            Review.user_uid == user_uid,
+            Review.created_at > datetime.utcnow() - timedelta(days=1),
+        )
+        .count()
+    )
+    if posted_today >= REVIEWS_A_DAY:
+        return Failure(ReviewError.TOO_MANY_TODAY)
     review = Review(user_uid=user_uid, **review_data.model_dump())
     db.add(review)
     db.commit()

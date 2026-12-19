@@ -1,4 +1,11 @@
+import requests
+import pytest
+from fastapi import HTTPException
+
+import main
 from models import Apartment
+from routers import apartments
+from schemas import OSMAddressData, PickedPlace
 from tests.test_auth import sign_in
 
 
@@ -44,8 +51,8 @@ def test_an_unknown_website_is_not_allowed_to_talk_to_the_app(client):
     assert "access-control-allow-origin" not in response.headers
 
 
-# What the frontend sends: the "address" part of a Nominatim search result, plus
-# its display name.
+# What OpenStreetMap says is at way 123: the "address" part of its answer, plus its
+# display name.
 PICKED_ADDRESS = {
     "house_number": "12",
     "road": "Smith Street",
@@ -58,17 +65,39 @@ PICKED_ADDRESS = {
     "display_name": "12, Smith Street, Newtown, Sydney, 2042, Australia",
 }
 
+# What the frontend sends: only which place on OpenStreetMap was picked.
+PICKED = {"osm_type": "way", "osm_id": 123}
 
-def test_someone_who_is_not_signed_in_cannot_add_an_apartment(client, db):
-    response = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
+
+@pytest.fixture(autouse=True)
+def openstreetmap(client):
+    """A stand-in for OpenStreetMap: it knows one place, way 123, and counts how
+    often it is asked."""
+    asked = []
+
+    def looked_up_address(picked: PickedPlace) -> OSMAddressData:
+        asked.append(picked)
+        if (picked.osm_type, picked.osm_id) != ("way", 123):
+            raise HTTPException(status_code=404, detail="No such place")
+        return OSMAddressData(**PICKED_ADDRESS, osm_type="way", osm_id=123)
+
+    main.app.dependency_overrides[apartments.looked_up_address] = looked_up_address
+    return asked
+
+
+def test_someone_who_is_not_signed_in_cannot_add_an_apartment(
+    client, db, openstreetmap
+):
+    response = client.post("/apartments/from-osm", json=PICKED)
 
     assert response.status_code == 401
     assert db.query(Apartment).count() == 0
+    assert openstreetmap == []
 
 
 def test_picking_an_address_creates_its_apartment(client, db, google_accounts):
     sign_in(client, google_accounts)
-    response = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
+    response = client.post("/apartments/from-osm", json=PICKED)
 
     assert response.status_code == 201
     apartment = db.query(Apartment).one()
@@ -85,18 +114,121 @@ def test_picking_the_same_address_again_returns_the_same_apartment(
     client, db, google_accounts
 ):
     sign_in(client, google_accounts)
-    first = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
-    second = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
+    first = client.post("/apartments/from-osm", json=PICKED)
+    second = client.post("/apartments/from-osm", json=PICKED)
 
     assert second.json()["uid"] == first.json()["uid"]
     assert db.query(Apartment).count() == 1
 
 
-def test_an_address_longer_than_any_real_one_is_refused(client, db, google_accounts):
+def test_the_saved_address_is_the_one_on_the_map_whatever_else_is_sent(
+    client, db, google_accounts
+):
     sign_in(client, google_accounts)
     response = client.post(
-        "/apartments/from-osm", json={**PICKED_ADDRESS, "display_name": "x" * 501}
+        "/apartments/from-osm",
+        json={**PICKED, "road": "Made Up Road", "display_name": "1 Made Up Road"},
     )
+
+    assert response.status_code == 201
+    apartment = db.query(Apartment).one()
+    assert apartment.street == "Smith Street"
+    assert apartment.display_name == PICKED_ADDRESS["display_name"]
+
+
+def test_an_address_typed_by_hand_instead_of_picked_is_refused(
+    client, db, google_accounts
+):
+    sign_in(client, google_accounts)
+    response = client.post("/apartments/from-osm", json=PICKED_ADDRESS)
 
     assert response.status_code == 422
     assert db.query(Apartment).count() == 0
+
+
+def test_a_place_that_is_not_on_the_map_cannot_be_saved(client, db, google_accounts):
+    sign_in(client, google_accounts)
+    response = client.post(
+        "/apartments/from-osm", json={"osm_type": "way", "osm_id": 999}
+    )
+
+    assert response.status_code == 404
+    assert db.query(Apartment).count() == 0
+
+
+class MapAnswer:
+    """What OpenStreetMap sends back for one look-up."""
+
+    def __init__(self, places, status_code=200):
+        self.places = places
+        self.status_code = status_code
+
+    def raise_for_status(self):
+        if self.status_code != 200:
+            raise requests.HTTPError("failed")
+
+    def json(self):
+        return self.places
+
+
+def test_the_map_is_asked_about_the_picked_place_and_its_answer_is_the_address(
+    monkeypatch,
+):
+    asked = []
+
+    def get(url, **request):
+        asked.append((url, request["params"]["osm_ids"]))
+        return MapAnswer(
+            [
+                {
+                    "osm_type": "way",
+                    "osm_id": 123,
+                    "class": "building",
+                    "display_name": PICKED_ADDRESS["display_name"],
+                    "address": {"road": "Smith Street", "city": "Sydney"},
+                }
+            ]
+        )
+
+    monkeypatch.setattr(requests, "get", get)
+
+    address = apartments.looked_up_address(PickedPlace(**PICKED))
+
+    assert asked == [("https://nominatim.openstreetmap.org/lookup", "W123")]
+    assert address.street == "Smith Street"
+    assert address.display_name == PICKED_ADDRESS["display_name"]
+    assert (address.osm_type, address.osm_id) == ("way", 123)
+
+
+def test_a_place_the_map_does_not_know_is_not_found(monkeypatch):
+    monkeypatch.setattr(requests, "get", lambda url, **request: MapAnswer([]))
+
+    with pytest.raises(HTTPException) as refused:
+        apartments.looked_up_address(PickedPlace(**PICKED))
+
+    assert refused.value.status_code == 404
+
+
+def test_picking_an_address_says_try_later_when_the_map_cannot_be_reached(
+    monkeypatch,
+):
+    monkeypatch.setattr(requests, "get", lambda url, **request: MapAnswer([], 503))
+
+    with pytest.raises(HTTPException) as refused:
+        apartments.looked_up_address(PickedPlace(**PICKED))
+
+    assert refused.value.status_code == 503
+
+
+def test_the_twenty_first_address_picked_in_one_day_has_to_wait_until_tomorrow(
+    client, db, google_accounts, openstreetmap
+):
+    sign_in(client, google_accounts)
+    for _ in range(20):
+        assert client.post("/apartments/from-osm", json=PICKED).status_code == 201
+
+    response = client.post("/apartments/from-osm", json=PICKED)
+
+    assert response.status_code == 429
+    # The map is not asked again either.
+    assert len(openstreetmap) == 20

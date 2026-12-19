@@ -19,6 +19,7 @@ Everything below is on the live site.
 - **Browse.** The home page lists recently reviewed apartments: a street photo, a score out of 100 and the newest review.
 - **Search** by street, suburb or postcode. "rd" finds "Road", and "5/12 Smith St" finds number 12.
 - **Read.** Click an apartment to see each review in full with its four ratings.
+- **A page per rental.** Every reviewed rental has its own address, such as `/rental/12-smith-street-fitzroy-victoria-3065`, with all its reviews. The address on a card links to it.
 - **Post.** Sign in with Google, look up the address, set four ratings from 0 to 100 and write. One review per person per apartment.
 - **Change your mind.** "My reviews" lists what you wrote and lets you edit or delete each one. "Delete my account" removes the account and every review with it.
 - **Site pages.** About, Terms, Privacy, Contact and "Report a review".
@@ -80,7 +81,7 @@ The browser also talks to OpenStreetMap (address look-up) and Google (sign-in bu
 
 ## Tests
 
-137 backend tests and 117 frontend tests. No database server is needed: a backend test that needs a database gets a fresh in-memory one.
+160 backend tests and 134 frontend tests. No database server is needed: a backend test that needs a database gets a fresh in-memory one.
 
 ```bash
 cd apartment-review-fastapi && uv run pytest

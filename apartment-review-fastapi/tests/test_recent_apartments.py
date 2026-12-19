@@ -103,6 +103,7 @@ def test_recent_describes_a_reviewed_apartment_without_saying_who_reviewed_it(
             "state": "Victoria",
             "postcode": "3065",
             "display_name": "12 Brunswick Street, Melbourne 3065",
+            "slug": None,
             "review_count": 1,
             "average_score": 70,
             "latest_review_text": "Great light, but repairs took six weeks.",

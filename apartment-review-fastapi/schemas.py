@@ -1,7 +1,16 @@
 from pydantic import BaseModel, Field
 from uuid import UUID
 from datetime import date, datetime
-from typing import Optional
+from typing import Literal, Optional
+
+
+class PickedPlace(BaseModel):
+    """Schema for the place picked in the address search: only which place on
+    OpenStreetMap it is. Its address is read from OpenStreetMap, never from the sender.
+    """
+
+    osm_type: Literal["node", "way", "relation"]
+    osm_id: int = Field(gt=0)
 
 
 class OSMAddressData(BaseModel):
@@ -139,8 +148,16 @@ class RecentApartmentResponse(BaseModel):
     state: Optional[str]
     postcode: Optional[str]
     display_name: str
+    # Where the rental's own page is: /rental/<slug>
+    slug: Optional[str]
 
     review_count: int
     average_score: Optional[int]
     latest_review_text: Optional[str]
     photo_url: Optional[str]
+
+
+class RentalResponse(RecentApartmentResponse):
+    """Schema for a rental's own page: the same summary, and every published review"""
+
+    reviews: list[ReviewResponse]

@@ -1,6 +1,9 @@
 import logging
+from datetime import datetime, timedelta
 from typing import Annotated, Optional
+from uuid import UUID
 
+import requests
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from returns.result import Failure, Success
 
@@ -9,13 +12,18 @@ from controllers.apartments import (
     address_words,
     get_or_create_apartment,
     recently_reviewed_apartments,
+    reviewed_page_addresses,
 )
 from controllers.auth import current_user
+from controllers.reviews import get_reviews_for_apartment
 from database import db_dependency
+from models import User
 from schemas import (
     ApartmentResponse,
     OSMAddressData,
+    PickedPlace,
     RecentApartmentResponse,
+    RentalResponse,
 )
 
 logger = logging.getLogger(__name__)
@@ -26,14 +34,78 @@ def get_maps_api_key() -> Optional[str]:
     return google_maps_api_key
 
 
+# Each pick asks OpenStreetMap once. Twice the daily limit of reviews, so nobody
+# writing reviews runs into it; stops one account making us ask the map non-stop.
+PICKS_A_DAY = 20
+# When each person picked an address in the last day. Kept in memory: the app runs
+# as one copy, and a restart only forgets the counts.
+_picks: dict[UUID, list[datetime]] = {}
+
+
+def within_daily_picks(user: Annotated[User, Depends(current_user)]) -> None:
+    """Refuses a person's 21st picked address in one day."""
+    day_ago = datetime.utcnow() - timedelta(days=1)
+    picks = [at for at in _picks.get(user.uid, []) if at > day_ago]
+    if len(picks) >= PICKS_A_DAY:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="You have reached today's limit of addresses. Try again tomorrow",
+        )
+    _picks[user.uid] = picks + [datetime.utcnow()]
+
+
+def looked_up_address(picked: PickedPlace) -> OSMAddressData:
+    """
+    The address OpenStreetMap gives for the picked place.
+
+    The sender only says which place; the words of the address come from the map,
+    so nobody can save an address they made up.
+    """
+    try:
+        response = requests.get(
+            "https://nominatim.openstreetmap.org/lookup",
+            params={
+                "osm_ids": f"{picked.osm_type[0].upper()}{picked.osm_id}",
+                "format": "json",
+                "addressdetails": 1,
+                "accept-language": "en",
+            },
+            # OpenStreetMap asks every app to say who it is.
+            headers={"User-Agent": "DearNextTenant/1.0 (rental reviews)"},
+            timeout=10,
+        )
+        response.raise_for_status()
+        places = response.json()
+        if places:
+            return OSMAddressData(
+                **places[0]["address"],
+                **{"class": places[0].get("class")},
+                osm_type=places[0]["osm_type"],
+                osm_id=places[0]["osm_id"],
+                display_name=places[0]["display_name"],
+            )
+    except (requests.RequestException, KeyError, ValueError) as error:
+        logger.error("Could not look up a picked address", exc_info=error)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Addresses are unavailable right now",
+        )
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="No such place on OpenStreetMap",
+    )
+
+
 @router.post(
     "/apartments/from-osm",
     response_model=ApartmentResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(current_user)],
+    dependencies=[Depends(within_daily_picks)],
 )
-async def apartment_from_osm(osm_data: OSMAddressData, db: db_dependency):
-    """The apartment at an address picked from the OpenStreetMap search; the first
+async def apartment_from_osm(
+    osm_data: Annotated[OSMAddressData, Depends(looked_up_address)], db: db_dependency
+):
+    """The apartment at the place picked from the OpenStreetMap search; the first
     pick creates it."""
     apartment, _ = get_or_create_apartment(db, osm_data)
     return apartment
@@ -77,3 +149,33 @@ async def search_apartments(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Search is unavailable right now",
             )
+
+
+@router.get("/apartments/by-slug/{slug}", response_model=RentalResponse)
+async def rental_page(
+    slug: str,
+    db: db_dependency,
+    maps_api_key: Annotated[Optional[str], Depends(get_maps_api_key)],
+):
+    """One reviewed rental and all its published reviews, for the rental's own page."""
+    match recently_reviewed_apartments(db, 1, maps_api_key, slug=slug):
+        case Success([rental]):
+            reviews = get_reviews_for_apartment(db, rental.uid).unwrap()
+            return RentalResponse(**rental.model_dump(), reviews=reviews)
+        case Success(_):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No reviewed rental at this address",
+            )
+        case Failure(error):
+            logger.error("Could not read a rental's page", exc_info=error)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Reviews are unavailable right now",
+            )
+
+
+@router.get("/apartments/slugs", response_model=list[str])
+async def rental_page_addresses(db: db_dependency):
+    """The page address of every reviewed rental, for the list of pages Google reads."""
+    return reviewed_page_addresses(db)

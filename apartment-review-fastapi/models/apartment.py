@@ -43,6 +43,10 @@ class Apartment(SQLModel, table=True):
         max_length=2, index=True, description="ISO 3166-1 alpha-2 country code"
     )
 
+    # The address as words, for the address of the rental's own page:
+    # "12-smith-street-fitzroy-victoria-3065"
+    slug: Optional[str] = Field(default=None, max_length=255, unique=True, index=True)
+
     # Full address for display
     display_name: str = Field(description="Full formatted address from OSM")
 
