@@ -19,29 +19,41 @@ const router = createRouter({
     {
       path: "/my-reviews",
       name: "my-reviews",
+      meta: { title: "My reviews" },
       component: MyReviewsView,
     },
     {
       path: "/about",
       name: "about",
+      meta: { title: "About" },
       component: AboutView,
     },
     {
       path: "/terms",
       name: "terms",
+      meta: { title: "Terms" },
       component: TermsView,
     },
     {
       path: "/privacy",
       name: "privacy",
+      meta: { title: "Privacy" },
       component: PrivacyView,
     },
     {
       path: "/contact",
       name: "contact",
+      meta: { title: "Contact" },
       component: ContactView,
     },
   ],
+});
+
+// The words in the browser tab: the page's own name, or the full site line on the home page.
+router.afterEach((to) => {
+  document.title = to.meta.title
+    ? `${to.meta.title} – Dear Next Tenant`
+    : "Dear Next Tenant – honest rental reviews in Australia";
 });
 
 export default router;

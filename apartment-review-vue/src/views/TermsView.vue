@@ -6,7 +6,7 @@
     <h2>What this site is</h2>
     <!-- TODO: replace [business name] with the registered business name. -->
     <p>
-      Apartment reviews is a place where renters review homes they have rented in Australia. It is
+      Dear Next Tenant is a place where renters review homes they have rented in Australia. It is
       run by [business name] (“we”, “us”). These are the rules for using it.
     </p>
 

@@ -50,7 +50,7 @@ onMounted(async () => {
   <header>
     <RouterLink v-if="$route.path !== '/'" to="/" class="home">
       <img src="/favicon.svg" alt="" />
-      Apartment reviews
+      Dear Next Tenant
     </RouterLink>
     <div class="account">
       <template v-if="user">
