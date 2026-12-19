@@ -18,8 +18,12 @@
     </template>
     <template #title>
       <h3 class="address">
-        <!-- The whole card is this button: its ::after covers the card. -->
-        <button type="button" @click="emit('open')">{{ address }}</button>
+        <!-- The whole card is this link: its ::after covers the card. A plain click opens the
+             reviews here; a new tab, a share or Google follows it to the rental's own page. -->
+        <a v-if="apartment.slug" :href="rentalPage(apartment)" @click.exact.prevent="emit('open')">
+          {{ address }}
+        </a>
+        <button v-else type="button" @click="emit('open')">{{ address }}</button>
       </h3>
     </template>
     <template v-if="suburb" #subtitle>
@@ -46,7 +50,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import Card from "primevue/card";
-import { streetAddress, suburbOf, type RecentApartment } from "@/stores/apartment";
+import { rentalPage, streetAddress, suburbOf, type RecentApartment } from "@/stores/apartment";
 
 const props = defineProps<{
   apartment: RecentApartment;
@@ -90,7 +94,7 @@ const reviewCount = computed(() =>
   box-shadow: 0 0 0 1px var(--edge-focus);
 }
 
-.address button {
+.address :is(a, button) {
   padding: 0;
   border: 0;
   outline: 0;
@@ -98,10 +102,11 @@ const reviewCount = computed(() =>
   color: inherit;
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.address button::after {
+.address :is(a, button)::after {
   content: "";
   position: absolute;
   inset: 0;

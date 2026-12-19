@@ -22,6 +22,8 @@ export interface RecentApartment {
   state: string | null;
   postcode: string | null;
   display_name: string;
+  /** The words in the address of the rental's own page: /rental/<slug>. */
+  slug: string | null;
   review_count: number;
   /** 0–100, or null when no review gave a rating. */
   average_score: number | null;
@@ -39,6 +41,11 @@ export function streetAddress({ house_number, street, display_name }: RecentApar
 /** "Fitzroy Victoria 3065" (the city when the suburb is unknown); empty when the street is unknown, as the full address already says it. */
 export function suburbOf({ street, suburb, city, state, postcode }: RecentApartment) {
   return street ? [suburb ?? city, state, postcode].filter(Boolean).join(" ") : "";
+}
+
+/** Where the rental's own page is. */
+export function rentalPage({ slug }: RecentApartment) {
+  return `/rental/${slug}`;
 }
 
 export const useApartmentStore = defineStore("apartment", () => {

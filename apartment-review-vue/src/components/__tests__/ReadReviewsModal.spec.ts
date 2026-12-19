@@ -13,6 +13,7 @@ const brunswick: RecentApartment = {
   state: "Victoria",
   postcode: "3065",
   display_name: "12, Brunswick Street, Fitzroy, Melbourne, Victoria, 3065, Australia",
+  slug: "12-brunswick-street-fitzroy-victoria-3065",
   review_count: 2,
   average_score: 61,
   latest_review_text: "Clean, but the road noise never stops.",

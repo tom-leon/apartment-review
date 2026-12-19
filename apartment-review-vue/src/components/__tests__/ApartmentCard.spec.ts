@@ -13,6 +13,7 @@ const brunswick: RecentApartment = {
   state: "Victoria",
   postcode: "3065",
   display_name: "12, Brunswick Street, Fitzroy, Melbourne, Victoria, 3065, Australia",
+  slug: "12-brunswick-street-fitzroy-victoria-3065",
   review_count: 3,
   average_score: 72,
   latest_review_text: "Great light, but repairs took six weeks.",
@@ -75,6 +76,34 @@ describe("ApartmentCard", () => {
     expect(card.find("img").exists()).toBe(false);
     expect(card.find(".photo-credit").exists()).toBe(false);
     expect(card.find(".photo-placeholder").exists()).toBe(true);
+  });
+
+  it("the address is a link to the rental's own page", () => {
+    const card = mountCard();
+
+    expect(card.find(".address a").attributes("href")).toBe(
+      "/rental/12-brunswick-street-fitzroy-victoria-3065",
+    );
+  });
+
+  it("a plain click on the address opens the reviews here instead of leaving the page", async () => {
+    const card = mountCard();
+
+    const click = new MouseEvent("click", { cancelable: true });
+    card.find(".address a").element.dispatchEvent(click);
+
+    expect(card.emitted("open")).toHaveLength(1);
+    expect(click.defaultPrevented).toBe(true);
+  });
+
+  it("a click with the new-tab key held is left to the browser", async () => {
+    const card = mountCard();
+
+    const click = new MouseEvent("click", { cancelable: true, metaKey: true });
+    card.find(".address a").element.dispatchEvent(click);
+
+    expect(card.emitted("open")).toBeUndefined();
+    expect(click.defaultPrevented).toBe(false);
   });
 
   it("falls back to the full address when the street is unknown", () => {

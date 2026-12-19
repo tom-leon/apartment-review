@@ -4,6 +4,7 @@ import ContactView from "../views/ContactView.vue";
 import HomeView from "../views/HomeView.vue";
 import MyReviewsView from "../views/MyReviewsView.vue";
 import PrivacyView from "../views/PrivacyView.vue";
+import RentalView from "../views/RentalView.vue";
 import TermsView from "../views/TermsView.vue";
 
 const router = createRouter({
@@ -21,6 +22,12 @@ const router = createRouter({
       name: "my-reviews",
       meta: { title: "My reviews" },
       component: MyReviewsView,
+    },
+    {
+      path: "/rental/:slug",
+      name: "rental",
+      component: RentalView,
+      props: true,
     },
     {
       path: "/about",

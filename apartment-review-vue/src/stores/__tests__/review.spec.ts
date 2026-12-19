@@ -3,6 +3,8 @@ import { postReview, type NewReview } from "../review";
 
 const review: NewReview = {
   place: {
+    osm_type: "way",
+    osm_id: 123,
     display_name: "12, Smith Street, Newtown, Sydney, 2042, Australia",
     address: {
       house_number: "12",
@@ -43,7 +45,7 @@ describe("posting a review", () => {
     vi.unstubAllEnvs();
   });
 
-  it("saves the apartment at the picked address, then the review of it", async () => {
+  it("says which place on the map was picked, then saves the review of it", async () => {
     const requests = apiAnswers({
       "/apartments/from-osm": [201, { uid: "a1" }],
       "/reviews": [201, { uid: "r1" }],
@@ -55,10 +57,7 @@ describe("posting a review", () => {
       "https://api.example.com/apartments/from-osm",
       "https://api.example.com/reviews",
     ]);
-    expect(JSON.parse(requests[0].init!.body as string)).toEqual({
-      ...review.place.address,
-      display_name: review.place.display_name,
-    });
+    expect(JSON.parse(requests[0].init!.body as string)).toMatchObject({ osm_type: "way", osm_id: 123 });
     expect(JSON.parse(requests[1].init!.body as string)).toEqual({
       apartment_uid: "a1",
       unit_number: "12A",
@@ -100,6 +99,15 @@ describe("posting a review", () => {
     });
 
     await expect(postReview(review)).rejects.toThrow("You’ve already reviewed this place.");
+  });
+
+  it("says to try again tomorrow when the day's limit is reached", async () => {
+    apiAnswers({
+      "/apartments/from-osm": [201, { uid: "a1" }],
+      "/reviews": [429, { detail: "Try again tomorrow" }],
+    });
+
+    await expect(postReview(review)).rejects.toThrow("You’ve reached today’s limit. Try again tomorrow.");
   });
 
   it("asks to sign in again when the sign-in has run out", async () => {

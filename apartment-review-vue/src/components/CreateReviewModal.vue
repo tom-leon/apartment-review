@@ -204,7 +204,7 @@ watch(
   (review) => {
     if (!review) return;
     // Stands in for the picked address, which an edit does not change.
-    address.value = { display_name: review.address, address: {} };
+    address.value = { osm_type: "", osm_id: 0, display_name: review.address, address: {} };
     conditionRating.value = review.condition_rating ?? 100;
     quietnessRating.value = review.quietness_rating ?? 100;
     locationRating.value = review.location_rating ?? 100;
