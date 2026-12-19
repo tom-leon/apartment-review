@@ -62,7 +62,7 @@ export default definePreset(Aura, {
         shadow: "0 24px 64px -16px var(--shadow-deep)",
       },
       header: { padding: "1.75rem 2rem 1.5rem" },
-      // Smaller on a phone, so "Review an apartment" stays on one line.
+      // Smaller on a phone, so "Review a rental" stays on one line.
       title: { fontSize: "clamp(1.375rem, 1rem + 2vw, 1.75rem)", fontWeight: "700" },
       content: { padding: "0 2rem 2rem" },
       footer: { padding: "0 2rem 1.5rem" },

@@ -4,7 +4,7 @@
     <div class="start-glow">
       <Button
         icon="pi pi-pencil"
-        :label="hasDraft ? 'Keep writing your review' : 'Review an apartment'"
+        :label="hasDraft ? 'Keep writing your review' : 'Review a rental'"
         size="large"
         class="start"
         @click="showModal = true"

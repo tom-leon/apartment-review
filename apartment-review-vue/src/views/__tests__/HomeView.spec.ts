@@ -119,7 +119,7 @@ describe("HomeView", () => {
       global: { plugins: [createPinia(), PrimeVue], stubs: { teleport: true } },
     });
     await flushPromises();
-    expect(home.find("button").text()).toBe("Review an apartment");
+    expect(home.find("button").text()).toBe("Review a rental");
 
     await home.find("button").trigger("click");
     await flushPromises();

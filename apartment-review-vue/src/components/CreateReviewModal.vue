@@ -3,7 +3,7 @@
     v-model:visible="isVisible"
     modal
     dismissableMask
-    :header="editing ? 'Edit your review' : 'Review an apartment'"
+    :header="editing ? 'Edit your review' : 'Review a rental'"
     class="review-modal"
     :style="{ width: 'min(64rem, calc(100vw - 1rem))' }"
   >
