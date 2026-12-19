@@ -15,26 +15,27 @@
 
 ## Progress
 
-![](https://img.shields.io/badge/PROGRESS-1%2F5_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-15%2F24-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/RENTAL_PAGES-BUILT,_NOT_LIVE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/ON_GOOGLE-NOT_YET-d73a49?style=for-the-badge)
+![](https://img.shields.io/badge/PROGRESS-3%2F5_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-16%2F24-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/RENTAL_PAGES-LIVE-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/ON_GOOGLE-NOT_YET-d73a49?style=for-the-badge)
 
 ```
-TASKS   🟩⬜⬜⬜⬜   1 / 5
-STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜⬜   15 / 24
+TASKS   🟩🟩🟩⬜⬜   3 / 5
+STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜   16 / 24
 ```
 
 | # | Task | Status | Steps |
 |---|---|---|---|
 | 1 | Basics on every page | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
-| 2 | One page per rental | ![](https://img.shields.io/badge/BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) | 🟩🟩🟩🟩🟩🟩🟩 7/7 |
+| 2 | One page per rental | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩🟩🟩 7/7 |
 | 3 | The page arrives already filled in | ![](https://img.shields.io/badge/NOT_STARTED-d73a49?style=flat-square) | ⬜⬜⬜⬜⬜ 0/5 |
-| 4 | List of all pages for Google | ![](https://img.shields.io/badge/BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) | 🟩🟩🟩⬜ 3/4 |
+| 4 | List of all pages for Google | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩 4/4 |
 | 5 | **Tell Google (manual)** | ![](https://img.shields.io/badge/BLOCKED-8b949e?style=flat-square) | ⬜⬜⬜ 0/3 |
 
 **Milestones**
 
 - ✅ Task 1 live 2026-12-20 (ec2bef7): tab titles, link preview, robots file.
+- ✅ Tasks 2 and 4 live 2026-12-20 (2a81795, 723bf77): a page per rental, the list of pages for Google.
 
-**🔴 Next: commit Tasks 2 and 4, check the live sitemap, then Task 3.**
+**🔴 Next: Task 3.**
 
 - All four decisions answered 2026-12-20.
 
@@ -179,9 +180,9 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
   - Run: `cd apartment-review-vue && nvm use && npm test && npm run type-check && npm run build`
   - Expected: all pass; `grep -c 'name="description"' dist/index.html` gives 1.
 
-## 🟡 Task 2: One page per rental
+## ✅ Task 2: One page per rental
 
-![](https://img.shields.io/badge/TASK_2-BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) 🟩🟩🟩🟩🟩🟩🟩 **7/7** · built 2026-12-20, not committed
+![](https://img.shields.io/badge/TASK_2-DONE-2ea44f?style=flat-square) 🟩🟩🟩🟩🟩🟩🟩 **7/7** · commits 2a81795, 723bf77 · 2026-12-20, live
 
 **Files**
 
@@ -245,9 +246,9 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
   - Run: `curl -s http://localhost:8788/rental/<a real slug>`
   - Expected: the address and the review text are in the output.
 
-## 🟡 Task 4: List of all pages for Google
+## ✅ Task 4: List of all pages for Google
 
-![](https://img.shields.io/badge/TASK_4-BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) 🟩🟩🟩⬜ **3/4** · built 2026-12-20, not committed
+![](https://img.shields.io/badge/TASK_4-DONE-2ea44f?style=flat-square) 🟩🟩🟩🟩 **4/4** · commits 2a81795, 723bf77 · 2026-12-20, live
 
 **Files**
 
@@ -264,10 +265,10 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 - [x] ✅ **Step 2: `/sitemap.xml`**
   - Home, About and one line per rental.
 - [x] ✅ **Step 3: `robots.txt` points at the sitemap**
-- [ ] 🔲 **Step 4: Check**
+- [x] ✅ **Step 4: Check**
   - Run: `curl -s http://localhost:8788/sitemap.xml`
   - Expected: one address per rental in the local database.
-  - Not run: the Cloudflare tool is not installed here. Unproven until `curl -s https://apartment-review.pages.dev/sitemap.xml` answers after the push.
+  - Checked on the live site 2026-12-20: `curl -s https://apartment-review.pages.dev/sitemap.xml` lists the home page, About and all 3 reviewed rentals.
 
 ## 🔒 Task 5: Tell Google (manual)
 
