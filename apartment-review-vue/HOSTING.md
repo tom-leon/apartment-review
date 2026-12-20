@@ -114,10 +114,6 @@ The backend container runs `alembic upgrade head` each time it starts, before th
 frontend ever calls the API on a different hostname, add `CORSMiddleware` with an explicit
 allow-list — not `["*"]`, since these endpoints will eventually carry credentials.
 
-**No authentication on any endpoint.** `POST /apartment` is open to the internet. A public
-review site with unauthenticated writes will be filled with spam within days of being indexed.
-Rate limiting at the Cloudflare layer helps but is not a substitute for auth.
-
 **The frontend Dockerfile is development-only** — it runs `npm run dev` on port 5173. It is not
 usable for production. This doesn't matter if the frontend goes on Cloudflare Pages (which runs
 `npm run build` itself and serves `dist/`), but if the VPS route in option 2 is chosen, it needs a

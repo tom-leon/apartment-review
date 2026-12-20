@@ -11,7 +11,7 @@ router = APIRouter()
 
 
 @router.get("/features", response_model=list[str])
-async def features(db: db_dependency):
+def features(db: db_dependency):
     """Names of the switched-on features, so the site knows what to show."""
     match switched_on_features(db):
         case Success(names):

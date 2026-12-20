@@ -71,8 +71,6 @@ deploy it — the Pulumi stack points DigitalOcean at this folder of `tom-leon/a
 
 ### Known gaps before this is safe to point real users at
 
-- **Creating an apartment needs no sign-in.** `POST /apartment` and `POST /apartments/from-osm`
-  are open to the internet. Posting, editing and deleting a review do need a signed-in user.
 - **Reviews are not checked before they show.** A posted review is public at once.
 
 ## Database migrations

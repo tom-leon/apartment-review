@@ -48,9 +48,7 @@ def review_http_error(error: ReviewError) -> HTTPException:
 @router.post(
     "/reviews", response_model=ReviewResponse, status_code=status.HTTP_201_CREATED
 )
-async def post_review(
-    review_data: ReviewCreate, user: signed_in_user, db: db_dependency
-):
+def post_review(review_data: ReviewCreate, user: signed_in_user, db: db_dependency):
     """Post your review of an apartment. Visitors see it straight away."""
     match create_review(db, user.uid, review_data):
         case Success(review):
@@ -60,7 +58,7 @@ async def post_review(
 
 
 @router.get("/apartments/{apartment_uid}/reviews", response_model=list[ReviewResponse])
-async def apartment_reviews(apartment_uid: UUID, db: db_dependency):
+def apartment_reviews(apartment_uid: UUID, db: db_dependency):
     """The published reviews of an apartment, newest first"""
     match get_reviews_for_apartment(db, apartment_uid):
         case Success(reviews):
@@ -70,7 +68,7 @@ async def apartment_reviews(apartment_uid: UUID, db: db_dependency):
 
 
 @router.get("/reviews/mine", response_model=list[MyReviewResponse])
-async def my_reviews(user: signed_in_user, db: db_dependency):
+def my_reviews(user: signed_in_user, db: db_dependency):
     """Your own reviews, newest first, each with the address it is about"""
     return [
         MyReviewResponse(
@@ -81,7 +79,7 @@ async def my_reviews(user: signed_in_user, db: db_dependency):
 
 
 @router.put("/reviews/{review_uid}", response_model=ReviewResponse)
-async def update_review(
+def update_review(
     review_uid: UUID,
     review_data: ReviewUpdate,
     user: signed_in_user,
@@ -96,7 +94,7 @@ async def update_review(
 
 
 @router.delete("/reviews/{review_uid}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_review(review_uid: UUID, user: signed_in_user, db: db_dependency):
+def delete_review(review_uid: UUID, user: signed_in_user, db: db_dependency):
     """Delete your own review for good"""
     match delete_own_review(db, review_uid, user.uid):
         case Failure(error):

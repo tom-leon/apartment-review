@@ -103,7 +103,7 @@ def looked_up_address(picked: PickedPlace) -> OSMAddressData:
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(within_daily_picks)],
 )
-async def apartment_from_osm(
+def apartment_from_osm(
     osm_data: Annotated[OSMAddressData, Depends(looked_up_address)], db: db_dependency
 ):
     """The apartment at the place picked from the OpenStreetMap search; the first
@@ -113,7 +113,7 @@ async def apartment_from_osm(
 
 
 @router.get("/apartments/recent", response_model=list[RecentApartmentResponse])
-async def recent_apartments(
+def recent_apartments(
     db: db_dependency,
     maps_api_key: Annotated[Optional[str], Depends(get_maps_api_key)],
     limit: Annotated[int, Query(ge=1, le=20)] = 10,
@@ -131,7 +131,7 @@ async def recent_apartments(
 
 
 @router.get("/apartments/search", response_model=list[RecentApartmentResponse])
-async def search_apartments(
+def search_apartments(
     db: db_dependency,
     maps_api_key: Annotated[Optional[str], Depends(get_maps_api_key)],
     q: Annotated[str, Query(max_length=200)],
@@ -153,7 +153,7 @@ async def search_apartments(
 
 
 @router.get("/apartments/by-slug/{slug}", response_model=RentalResponse)
-async def rental_page(
+def rental_page(
     slug: str,
     db: db_dependency,
     maps_api_key: Annotated[Optional[str], Depends(get_maps_api_key)],
@@ -177,6 +177,6 @@ async def rental_page(
 
 
 @router.get("/apartments/slugs", response_model=list[str])
-async def rental_page_addresses(db: db_dependency):
+def rental_page_addresses(db: db_dependency):
     """The page address of every reviewed rental, for the list of pages Google reads."""
     return reviewed_page_addresses(db)

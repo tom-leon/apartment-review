@@ -91,21 +91,6 @@ def get_apartment_by_id(db: Session, apartment_uid: UUID) -> Optional[Apartment]
     return db.query(Apartment).filter(Apartment.uid == apartment_uid).first()
 
 
-def calculate_apartment_average_rating(
-    db: Session, apartment_uid: UUID
-) -> Optional[float]:
-    """Calculate the average rating for an apartment"""
-    from sqlalchemy import func
-
-    result = (
-        db.query(func.avg(Review.rating))
-        .filter(Review.apartment_uid == apartment_uid)
-        .scalar()
-    )
-
-    return float(result) if result else None
-
-
 def _overall_score(rating_averages: list) -> Optional[int]:
     """One 0–100 score from the per-rating averages; None if nobody rated anything."""
     given = [float(average) for average in rating_averages if average is not None]

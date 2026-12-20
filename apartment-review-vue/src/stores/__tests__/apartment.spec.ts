@@ -2,28 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
 import { apiUrl, useApartmentStore, type RecentApartment } from "../apartment";
 
-describe("apartment store", () => {
-  beforeEach(() => {
-    setActivePinia(createPinia());
-  });
-
-  it("finds an apartment the app already knows", () => {
-    const store = useApartmentStore();
-    store.apartments = [
-      { uid: "a1", address: "1 Test St" },
-      { uid: "a2", address: "2 Test St" },
-    ];
-
-    expect(store.getApartmentById("a2")).toEqual({ uid: "a2", address: "2 Test St" });
-  });
-
-  it("finds nothing for an apartment the app does not know", () => {
-    const store = useApartmentStore();
-
-    expect(store.getApartmentById("nope")).toBeUndefined();
-  });
-});
-
 describe("the address of the server", () => {
   afterEach(() => {
     vi.unstubAllEnvs();

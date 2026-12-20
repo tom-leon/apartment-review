@@ -19,7 +19,7 @@ router = APIRouter()
 
 
 @router.post("/auth/google", response_model=UserResponse)
-async def google_sign_in(
+def google_sign_in(
     request: Request,
     db: db_dependency,
     claims: Annotated[dict, Depends(verify_google_token)],
@@ -38,13 +38,13 @@ async def google_sign_in(
 
 
 @router.get("/auth/me", response_model=UserResponse)
-async def me(user: Annotated[User, Depends(current_user)]):
+def me(user: Annotated[User, Depends(current_user)]):
     """The signed-in user, or 401."""
     return user
 
 
 @router.delete("/auth/me", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_me(
+def delete_me(
     request: Request, user: Annotated[User, Depends(current_user)], db: db_dependency
 ):
     """Delete your account and every review you wrote, for good."""
@@ -59,6 +59,6 @@ async def delete_me(
 
 
 @router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(request: Request):
+def logout(request: Request):
     """End the session; the browser forgets the cookie."""
     request.session.clear()

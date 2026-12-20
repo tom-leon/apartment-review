@@ -116,7 +116,6 @@ import Slider from "primevue/slider";
 import Checkbox from "primevue/checkbox";
 import Button from "primevue/button";
 import Message from "primevue/message";
-import { useApartmentStore } from "@/stores/apartment";
 import { useAuthStore } from "@/stores/auth";
 import { postReview, updateReview, type MyReview, type NewReview, type Place } from "@/stores/review";
 import { storeToRefs } from "pinia";
@@ -135,8 +134,6 @@ const emit = defineEmits<{
   (e: "submit", data: NewReview): void;
 }>();
 
-const apartmentStore = useApartmentStore();
-const { apartments } = storeToRefs(apartmentStore);
 const { user } = storeToRefs(useAuthStore());
 
 const isVisible = ref(props.visible);
@@ -277,17 +274,11 @@ async function searchAddress(event: { query: string }) {
 
   try {
     // Using Nominatim (OpenStreetMap) - Focused on Australian addresses
-    // For Google Maps, replace with Google Places API
     const response = await fetch(
       `https://nominatim.openstreetmap.org/search?` +
         `format=json&q=${encodeURIComponent(query)}&` +
         `countrycodes=au&` +
-        `addressdetails=1&limit=5`,
-      {
-        headers: {
-          "User-Agent": "ApartmentReviewApp/1.0",
-        },
-      }
+        `addressdetails=1&limit=5`
     );
 
     if (!response.ok) throw new Error("Failed to fetch addresses");
