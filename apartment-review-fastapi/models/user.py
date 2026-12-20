@@ -13,7 +13,6 @@ class User(SQLModel, table=True):
     google_sub: str = Field(
         unique=True, index=True, description="Google's permanent ID for the account"
     )
-    is_active: bool = Field(default=True)
     is_admin: bool = Field(
         default=False,
         sa_column_kwargs={"server_default": false()},

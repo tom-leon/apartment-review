@@ -1,4 +1,4 @@
-from sqlmodel import SQLModel, Field, Index
+from sqlmodel import SQLModel, Field
 from sqlalchemy import UniqueConstraint, false
 from uuid import UUID, uuid4
 from datetime import date, datetime, timezone
@@ -10,11 +10,9 @@ class Review(SQLModel, table=True):
     __tablename__ = "review"
     __table_args__ = (
         UniqueConstraint("apartment_uid", "user_uid", name="uq_review_apartment_user"),
-        Index("idx_review_apartment", "apartment_uid"),
-        Index("idx_review_user", "user_uid"),
     )
 
-    uid: UUID = Field(default_factory=uuid4, primary_key=True, index=True)
+    uid: UUID = Field(default_factory=uuid4, primary_key=True)
     apartment_uid: UUID = Field(
         foreign_key="apartment.uid", index=True, description="Reference to apartment"
     )
@@ -25,9 +23,6 @@ class Review(SQLModel, table=True):
     )
 
     # Review content
-    title: Optional[str] = Field(
-        default=None, max_length=255, description="Review title/summary"
-    )
     content: Optional[str] = Field(default=None, description="Detailed review text")
     unit_number: Optional[str] = Field(
         default=None,

@@ -129,7 +129,6 @@ class UserResponse(BaseModel):
     uid: UUID
     name: str
     email: str
-    is_active: bool
     created_at: datetime
     updated_at: datetime
 
