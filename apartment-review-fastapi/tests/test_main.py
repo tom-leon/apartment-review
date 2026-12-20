@@ -185,7 +185,11 @@ def test_the_map_is_asked_about_the_picked_place_and_its_answer_is_the_address(
                     "osm_id": 123,
                     "class": "building",
                     "display_name": PICKED_ADDRESS["display_name"],
-                    "address": {"road": "Smith Street", "city": "Sydney"},
+                    "address": {
+                        "road": "Smith Street",
+                        "city": "Sydney",
+                        "country_code": "au",
+                    },
                 }
             ]
         )
@@ -232,3 +236,18 @@ def test_the_twenty_first_address_picked_in_one_day_has_to_wait_until_tomorrow(
     assert response.status_code == 429
     # The map is not asked again either.
     assert len(openstreetmap) == 20
+
+
+def test_a_place_outside_australia_cannot_be_saved(monkeypatch):
+    paris = {
+        "osm_type": "way",
+        "osm_id": 123,
+        "display_name": "1 Rue de Rivoli, Paris, France",
+        "address": {"road": "Rue de Rivoli", "city": "Paris", "country_code": "fr"},
+    }
+    monkeypatch.setattr(requests, "get", lambda url, **request: MapAnswer([paris]))
+
+    with pytest.raises(HTTPException) as refused:
+        apartments.looked_up_address(PickedPlace(**PICKED))
+
+    assert refused.value.status_code == 404

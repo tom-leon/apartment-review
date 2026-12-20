@@ -57,13 +57,10 @@ function wordsAndScores(review: NewReview) {
 
 /** Save the apartment at the picked address (the API reuses a known one), then the review of it. */
 export async function postReview(review: NewReview) {
-  // The API reads the address from OpenStreetMap itself, by osm_type and osm_id. The words
-  // of the address still go along for the API version before that one, which needs them.
+  // Only which place it is: the API reads the address from OpenStreetMap itself.
   const apartment = await send("/apartments/from-osm", {
     osm_type: review.place.osm_type,
     osm_id: review.place.osm_id,
-    ...review.place.address,
-    display_name: review.place.display_name,
   });
   await send("/reviews", {
     apartment_uid: apartment.uid,

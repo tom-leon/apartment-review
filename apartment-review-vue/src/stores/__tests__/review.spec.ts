@@ -57,7 +57,7 @@ describe("posting a review", () => {
       "https://api.example.com/apartments/from-osm",
       "https://api.example.com/reviews",
     ]);
-    expect(JSON.parse(requests[0].init!.body as string)).toMatchObject({ osm_type: "way", osm_id: 123 });
+    expect(JSON.parse(requests[0].init!.body as string)).toEqual({ osm_type: "way", osm_id: 123 });
     expect(JSON.parse(requests[1].init!.body as string)).toEqual({
       apartment_uid: "a1",
       unit_number: "12A",

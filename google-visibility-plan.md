@@ -15,18 +15,18 @@
 
 ## Progress
 
-![](https://img.shields.io/badge/PROGRESS-3%2F5_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-16%2F24-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/RENTAL_PAGES-LIVE-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/ON_GOOGLE-NOT_YET-d73a49?style=for-the-badge)
+![](https://img.shields.io/badge/PROGRESS-3%2F5_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-21%2F24-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/RENTAL_PAGES-LIVE-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/ON_GOOGLE-NOT_YET-d73a49?style=for-the-badge)
 
 ```
 TASKS   🟩🟩🟩⬜⬜   3 / 5
-STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜   16 / 24
+STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜   21 / 24
 ```
 
 | # | Task | Status | Steps |
 |---|---|---|---|
 | 1 | Basics on every page | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
 | 2 | One page per rental | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩🟩🟩 7/7 |
-| 3 | The page arrives already filled in | ![](https://img.shields.io/badge/NOT_STARTED-d73a49?style=flat-square) | ⬜⬜⬜⬜⬜ 0/5 |
+| 3 | The page arrives already filled in | ![](https://img.shields.io/badge/BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
 | 4 | List of all pages for Google | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩 4/4 |
 | 5 | **Tell Google (manual)** | ![](https://img.shields.io/badge/BLOCKED-8b949e?style=flat-square) | ⬜⬜⬜ 0/3 |
 
@@ -35,7 +35,7 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜�
 - ✅ Task 1 live 2026-12-20 (ec2bef7): tab titles, link preview, robots file.
 - ✅ Tasks 2 and 4 live 2026-12-20 (2a81795, 723bf77): a page per rental, the list of pages for Google.
 
-**🔴 Next: Task 3.**
+**🔴 Next: commit Task 3, check a live rental page as a crawler sees it, then Task 5.**
 
 - All four decisions answered 2026-12-20.
 
@@ -215,9 +215,9 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 - [x] ✅ **Step 7: Look at the page**
   - On a computer and a phone, with the longest review allowed and a one-word review.
 
-## 🔴 Task 3: The page arrives already filled in
+## 🟡 Task 3: The page arrives already filled in
 
-![](https://img.shields.io/badge/TASK_3-NOT_STARTED-d73a49?style=flat-square) ⬜⬜⬜⬜⬜ **0/5**
+![](https://img.shields.io/badge/TASK_3-BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) 🟩🟩🟩🟩🟩 **5/5** · built 2026-12-20, not committed
 
 **Files**
 
@@ -228,21 +228,22 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 
 - Reads `GET /apartments/by-slug/{slug}` through the existing `BACKEND_URL` setting ([infra/index.ts:177](infra/index.ts#L177)).
 
-- [ ] 🔲 **Step 1: Prove it works here, before anything else**
+- [x] ✅ **Step 1: Prove it works here, before anything else**
   - A go-between file that only changes the title of `/rental/test`.
   - Run: `cd apartment-review-vue && npm run build && npx wrangler pages dev dist --binding BACKEND_URL=http://localhost:8100`
   - Run: `curl -s http://localhost:8788/rental/test | grep -o '<title>[^<]*</title>'`
   - Expected: the changed title.
   - If it fails: stop. Fall back to option A and say so.
-- [ ] 🔲 **Step 2: Fill in title, summary and link preview lines**
+  - Passed 2026-12-20 on the local Cloudflare copy (`npx wrangler@4 pages dev`): the title came back changed.
+- [x] ✅ **Step 2: Fill in title, summary and link preview lines**
   - Title: the address plus the site name.
   - Summary: review count and average score.
-- [ ] 🔲 **Step 3: Put the address and review text into the page body**
+- [x] ✅ **Step 3: Put the address and review text into the page body**
   - The site replaces it when it starts in a browser.
   - Pins review focus 4.
-- [ ] 🔲 **Step 4: Unknown rental and server down**
+- [x] ✅ **Step 4: Unknown rental and server down**
   - Pins review focus 1 and 3.
-- [ ] 🔲 **Step 5: Check the page as a crawler sees it**
+- [x] ✅ **Step 5: Check the page as a crawler sees it**
   - Run: `curl -s http://localhost:8788/rental/<a real slug>`
   - Expected: the address and the review text are in the output.
 

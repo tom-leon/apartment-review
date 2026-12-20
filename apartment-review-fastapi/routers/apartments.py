@@ -76,7 +76,8 @@ def looked_up_address(picked: PickedPlace) -> OSMAddressData:
         )
         response.raise_for_status()
         places = response.json()
-        if places:
+        # The address search only offers places in Australia.
+        if places and places[0]["address"].get("country_code") == "au":
             return OSMAddressData(
                 **places[0]["address"],
                 **{"class": places[0].get("class")},
@@ -92,7 +93,7 @@ def looked_up_address(picked: PickedPlace) -> OSMAddressData:
         )
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
-        detail="No such place on OpenStreetMap",
+        detail="No such place in Australia on OpenStreetMap",
     )
 
 
