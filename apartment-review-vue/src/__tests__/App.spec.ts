@@ -79,7 +79,7 @@ describe("App header", () => {
     const app = await mountApp("/my-reviews");
 
     const home = app.find("header .home");
-    expect(home.text()).toBe("Dear Next Tenant");
+    expect(home.text()).toBe("NoBSRent");
     await home.trigger("click");
     await flushPromises();
 

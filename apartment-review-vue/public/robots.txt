@@ -2,5 +2,4 @@ User-agent: *
 Disallow: /api
 Disallow: /my-reviews
 
-# TODO: replace apartment-review.pages.dev with the site's own domain once it is bought
-Sitemap: https://apartment-review.pages.dev/sitemap.xml
+Sitemap: https://nobsrent.com.au/sitemap.xml

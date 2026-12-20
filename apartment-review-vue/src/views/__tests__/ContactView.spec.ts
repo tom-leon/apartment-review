@@ -98,7 +98,7 @@ describe("ContactView", () => {
 
     expect(sent).toEqual([
       {
-        subject: "Dear Next Tenant: Something is broken",
+        subject: "NoBSRent: Something is broken",
         message: "The search finds nothing",
         email: "tom@example.com",
       },

@@ -59,8 +59,8 @@ const router = createRouter({
 // The words in the browser tab: the page's own name, or the full site line on the home page.
 router.afterEach((to) => {
   document.title = to.meta.title
-    ? `${to.meta.title} – Dear Next Tenant`
-    : "Dear Next Tenant – honest rental reviews in Australia";
+    ? `${to.meta.title} – NoBSRent`
+    : "NoBSRent – honest rental reviews in Australia";
 });
 
 export default router;

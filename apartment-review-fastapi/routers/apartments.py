@@ -71,7 +71,7 @@ def looked_up_address(picked: PickedPlace) -> OSMAddressData:
                 "accept-language": "en",
             },
             # OpenStreetMap asks every app to say who it is.
-            headers={"User-Agent": "DearNextTenant/1.0 (rental reviews)"},
+            headers={"User-Agent": "NoBSRent/1.0 (rental reviews)"},
             timeout=10,
         )
         response.raise_for_status()

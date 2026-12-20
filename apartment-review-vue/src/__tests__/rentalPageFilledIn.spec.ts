@@ -38,7 +38,7 @@ describe("a rental's page as Google and chat apps get it", () => {
   it("says the address in the title and the review count and score in the summary", () => {
     const page = filledIn(brunswick);
 
-    expect(page.title).toBe("12 Brunswick Street, Fitzroy Victoria 3065 reviews – Dear Next Tenant");
+    expect(page.title).toBe("12 Brunswick Street, Fitzroy Victoria 3065 reviews – NoBSRent");
     expect(page.summary).toBe(
       "2 reviews of 12 Brunswick Street, Fitzroy Victoria 3065 from people who rented there. Average score 61 out of 100.",
     );

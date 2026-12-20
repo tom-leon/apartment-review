@@ -61,7 +61,7 @@ export function filledIn(rental) {
       `</article>`,
   );
   return {
-    title: `${address} reviews – Dear Next Tenant`,
+    title: `${address} reviews – NoBSRent`,
     summary: `${count} of ${address} from people who rented there.${score}`,
     body: `<main><h1>${asText(street)}</h1><p>${asText([suburb, count].filter(Boolean).join(" · "))}</p>${reviews.join("")}</main>`,
   };

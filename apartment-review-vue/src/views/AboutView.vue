@@ -7,7 +7,7 @@
     </p>
     <!-- TODO: replace [business name] with the registered business name. -->
     <p>
-      Dear Next Tenant is run by [business name], in Victoria, Australia. No landlord, real-estate
+      NoBSRent is run by [business name], in Victoria, Australia. No landlord, real-estate
       agency or advertiser is behind it.
     </p>
     <p>

@@ -45,10 +45,10 @@ watch(
       error.value = e instanceof Error ? e.message : "The reviews could not be loaded.";
       return;
     }
-    // The words in the browser tab: "12 Brunswick Street, Fitzroy Victoria 3065 reviews – Dear Next Tenant".
+    // The words in the browser tab: "12 Brunswick Street, Fitzroy Victoria 3065 reviews – NoBSRent".
     if (rental.value) {
       const address = [streetAddress(rental.value), suburbOf(rental.value)].filter(Boolean).join(", ");
-      document.title = `${address} reviews – Dear Next Tenant`;
+      document.title = `${address} reviews – NoBSRent`;
     }
   },
   { immediate: true },

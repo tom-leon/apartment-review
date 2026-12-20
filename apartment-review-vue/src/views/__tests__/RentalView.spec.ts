@@ -75,7 +75,7 @@ describe("a rental's own page", () => {
     await openPage(200, brunswick);
 
     expect(document.title).toBe(
-      "12 Brunswick Street, Fitzroy Victoria 3065 reviews – Dear Next Tenant",
+      "12 Brunswick Street, Fitzroy Victoria 3065 reviews – NoBSRent",
     );
   });
 

@@ -1,8 +1,8 @@
-# Dear Next Tenant
+# NoBSRent
 
 Rate the landlord, location, condition and quietness of a place you've rented, so the next tenant knows what it's really like.
 
-**Live: [apartment-review.pages.dev](https://apartment-review.pages.dev)**
+**Live: [nobsrent.com.au](https://nobsrent.com.au)**
 
 A solo project, built and run end to end: a Vue 3 + TypeScript frontend, a FastAPI + Postgres backend, about 250 automated tests, a pipeline that tests and deploys every push, and hosting defined as code.
 

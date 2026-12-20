@@ -92,7 +92,7 @@ async function sendMessage() {
   }
 
   const form = new FormData();
-  form.append("subject", `Dear Next Tenant: ${about.value}`);
+  form.append("subject", `NoBSRent: ${about.value}`);
   form.append("message", message.value);
   if (email.value.trim()) form.append("email", email.value.trim());
 
