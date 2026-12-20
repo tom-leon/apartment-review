@@ -1,4 +1,4 @@
-# Apartment Review
+# Dear Next Tenant
 
 Rate the landlord, location, condition and quietness of a place you've rented, so the next tenant knows what it's really like.
 
