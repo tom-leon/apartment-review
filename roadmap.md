@@ -18,6 +18,19 @@ This file adds the **AI stages (4, 6, 7)** and puts all of it in one sequence. S
 | Deployed | Nothing. No real data yet, so schema changes are still free | [ci-cd-plan.md](ci-cd-plan.md) |
 | AI | Nothing built yet; stages 4, 6 and 7 below are the plan. The vision has one line on it | [VISION.md:16](VISION.md#L16) |
 
+## Do first: get real reviews (added 2026-12-29)
+
+The live site has 3 reviewed rentals with 1 review each. A renter who finds nothing leaves, so this comes before any new feature.
+
+| # | Step | Done when |
+|---|---|---|
+| A | Ship what is already built: posting without sign-in, and letting Google read the reviews | Both are on the live site |
+| B | Count visits and posted reviews. The privacy page says "we do not count or track visitors", so change that sentence first | Both numbers can be read for any week |
+| C | Get the first reviews by hand in one suburb: friends, renter groups, student groups | 100 reviews in that suburb (a rough target) |
+
+- Stage 4 below (checking a review before it goes public) comes before any big promotion. With sign-in off, anyone can post.
+- Waits until C is done: the AI question box, more design work, rating tweaks.
+
 ## The sequence
 
 | # | Stage | Outcome | Why here | Size | Detail |
@@ -135,6 +148,7 @@ Mostly frontend work, since the backend is stage 4's function behind a second ro
 
 ## Later (not scheduled, each needs a reason to move up)
 
+- **Earn money from moving house:** a fee when a renter signs up for power, internet or movers through the site. Needs steady traffic first; whether it earns enough is unknown.
 - **Auto-reject spam** once `review_moderation` shows the AI's "spam" hold matches the admin's reject 95%+ of the time over at least 100 reviews.
 - **Right-of-reply moderation.** Property-manager replies (stage 5) go through the stage 4 pipeline unchanged.
 - **Photo checks** for photos on reviews (stage 5, item 8): the same API with the image attached, holding photos that show faces, documents, or a visible unit number.
@@ -147,6 +161,7 @@ Mostly frontend work, since the backend is stage 4's function behind a second ro
 
 ## Not on the roadmap, on purpose
 
+- Landlords or agents paying to hide, remove or improve a review. It would destroy the trust the site depends on.
 - AI-written or AI-"improved" reviews that change the facts. Fake content is what the site exists to fight; stage 7 only rewrites phrasing and only with a click.
 - A sentiment score replacing the stars.
 - A chatbot on the site.
@@ -156,3 +171,4 @@ Mostly frontend work, since the backend is stage 4's function behind a second ro
 
 1. **Monthly API budget.** Decides Opus vs Haiku in stage 4 decision 4. Current answer: Opus 5.5 (~$7 per 1,000 reviews) until real volume says otherwise.
 2. **Cooling-off.** Publish clean reviews the moment the AI passes them (decision 2), or keep a 24h delay as a safety net? Current answer: immediately.
+3. **Which suburb goes first** (step C). Current answer: not picked; the one where the owner knows the most renters.
