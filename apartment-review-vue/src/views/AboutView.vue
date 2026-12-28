@@ -11,8 +11,8 @@
       agency or advertiser is behind it.
     </p>
     <p>
-      Reviews are written by renters who sign in with Google. A reviewer’s name is never shown, and
-      nobody checks a review before it appears.
+      Reviews are written by renters. A reviewer’s name is never shown, and nobody checks a review
+      before it appears.
     </p>
     <p>Reading and posting are free, and there are no ads.</p>
     <p>

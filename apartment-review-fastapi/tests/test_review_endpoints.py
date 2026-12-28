@@ -236,11 +236,53 @@ def test_an_edit_keeps_the_choice_to_show_the_date(as_tenant, apartment, db):
     assert db.query(Review).one().show_post_date is True
 
 
-def test_posting_a_review_needs_sign_in(client, apartment, db):
+def test_anyone_can_post_a_review_while_the_sign_in_switch_is_off(
+    client, apartment, db
+):
+    response = post_review(client, apartment.uid, content="Fine.")
+
+    assert response.status_code == 201
+    assert db.query(Review).one().user_uid is None
+    visible = client.get(f"/apartments/{apartment.uid}/reviews").json()
+    assert [each["content"] for each in visible] == ["Fine."]
+
+
+def test_posting_a_review_needs_sign_in_while_the_switch_is_on(
+    client, apartment, db, sign_in_switch_on
+):
     response = post_review(client, apartment.uid, content="Fine.")
 
     assert response.status_code == 401
     assert db.query(Review).count() == 0
+
+
+def test_a_signed_in_tenant_can_post_while_the_switch_is_on(
+    as_tenant, apartment, sign_in_switch_on
+):
+    assert post_review(as_tenant, apartment.uid, content="Fine.").status_code == 201
+
+
+def test_two_people_who_are_not_signed_in_can_review_the_same_home(
+    client, apartment, db
+):
+    post_review(client, apartment.uid, content="Cold in winter.")
+    second = post_review(client, apartment.uid, content="Hot in summer.")
+
+    assert second.status_code == 201
+    assert db.query(Review).count() == 2
+
+
+def test_nobody_can_change_or_delete_a_review_posted_without_signing_in(
+    as_tenant, apartment, db
+):
+    review = Review(apartment_uid=apartment.uid, content="Cold in winter.")
+    db.add(review)
+    db.commit()
+
+    assert edit(as_tenant, review, {"content": "Lovely."}).status_code == 403
+    assert as_tenant.delete(f"/reviews/{review.uid}").status_code == 403
+    db.refresh(review)
+    assert review.content == "Cold in winter."
 
 
 def test_a_review_for_an_apartment_that_does_not_exist_is_refused(as_tenant, db):
@@ -544,5 +586,28 @@ def test_another_person_can_still_post_when_someone_reached_the_daily_limit(
         add_review(db, add_place(db, str(number)), tenant)
 
     response = post_review(as_other_tenant, add_place(db, "99").uid, content="Mine.")
+
+    assert response.status_code == 201
+
+
+def fifty_reviews_without_sign_in(db):
+    for number in range(50):
+        db.add(Review(apartment_uid=add_place(db, str(number)).uid))
+    db.commit()
+
+
+def test_after_fifty_reviews_in_one_day_the_next_visitor_has_to_sign_in(client, db):
+    fifty_reviews_without_sign_in(db)
+
+    response = post_review(client, add_place(db, "99").uid, content="One more.")
+
+    assert response.status_code == 401
+    assert db.query(Review).count() == 50
+
+
+def test_a_signed_in_tenant_can_still_post_after_those_fifty_reviews(as_tenant, db):
+    fifty_reviews_without_sign_in(db)
+
+    response = post_review(as_tenant, add_place(db, "99").uid, content="Mine.")
 
     assert response.status_code == 201

@@ -23,13 +23,18 @@ def test_a_new_database_gets_exactly_the_tables_the_app_expects(alembic_config):
     command.check(alembic_config)
 
 
-def test_a_new_database_starts_with_the_coffee_link_switched_off(alembic_config):
+def test_a_new_database_starts_with_no_coffee_link_and_nobody_having_to_sign_in(
+    alembic_config,
+):
     command.upgrade(alembic_config, "head")
 
     engine = sa.create_engine(alembic_config.get_main_option("sqlalchemy.url"))
     with engine.connect() as connection:
         rows = connection.execute(sa.text("SELECT name, enabled FROM feature_flag"))
-        assert [tuple(row) for row in rows] == [("coffee", False)]
+        assert [tuple(row) for row in rows] == [
+            ("coffee", False),
+            ("sign_in_to_post", False),
+        ]
 
 
 def test_places_saved_before_rental_pages_each_get_their_own_page_address(

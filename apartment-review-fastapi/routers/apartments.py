@@ -14,7 +14,7 @@ from controllers.apartments import (
     recently_reviewed_apartments,
     reviewed_page_addresses,
 )
-from controllers.auth import current_user
+from controllers.auth import reviewer
 from controllers.reviews import get_reviews_for_apartment
 from database import db_dependency
 from models import User
@@ -37,21 +37,30 @@ def get_maps_api_key() -> Optional[str]:
 # Each pick asks OpenStreetMap once. Twice the daily limit of reviews, so nobody
 # writing reviews runs into it; stops one account making us ask the map non-stop.
 PICKS_A_DAY = 20
-# When each person picked an address in the last day. Kept in memory: the app runs
-# as one copy, and a restart only forgets the counts.
-_picks: dict[UUID, list[datetime]] = {}
+# The same, for everyone who is not signed in added together.
+VISITOR_PICKS_A_DAY = 100
+# When each person picked an address in the last day; None holds everyone who is not
+# signed in. Kept in memory: the app runs as one copy, and a restart only forgets the
+# counts.
+_picks: dict[Optional[UUID], list[datetime]] = {}
 
 
-def within_daily_picks(user: Annotated[User, Depends(current_user)]) -> None:
-    """Refuses a person's 21st picked address in one day."""
+def within_daily_picks(user: Annotated[Optional[User], Depends(reviewer)]) -> None:
+    """Refuses a person's 21st picked address in one day. After the visitors' 100th,
+    the next one has to sign in."""
+    person = user.uid if user else None
     day_ago = datetime.utcnow() - timedelta(days=1)
-    picks = [at for at in _picks.get(user.uid, []) if at > day_ago]
-    if len(picks) >= PICKS_A_DAY:
+    picks = [at for at in _picks.get(person, []) if at > day_ago]
+    if user and len(picks) >= PICKS_A_DAY:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="You have reached today's limit of addresses. Try again tomorrow",
         )
-    _picks[user.uid] = picks + [datetime.utcnow()]
+    if not user and len(picks) >= VISITOR_PICKS_A_DAY:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Sign in first"
+        )
+    _picks[person] = picks + [datetime.utcnow()]
 
 
 def looked_up_address(picked: PickedPlace) -> OSMAddressData:

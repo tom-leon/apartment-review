@@ -117,7 +117,7 @@ import Checkbox from "primevue/checkbox";
 import Button from "primevue/button";
 import Message from "primevue/message";
 import { useAuthStore } from "@/stores/auth";
-import { postReview, updateReview, type MyReview, type NewReview, type Place } from "@/stores/review";
+import { postReview, SignInNeeded, updateReview, type MyReview, type NewReview, type Place } from "@/stores/review";
 import { storeToRefs } from "pinia";
 import SignInNotice from "@/components/SignInNotice.vue";
 import { scoreColor } from "@/scoreColor";
@@ -149,7 +149,7 @@ const showPostDate = ref(false);
 const filteredAddresses = ref<Place[]>([]);
 const posting = ref(false);
 const error = ref("");
-// Set when "Post review" was pressed while signed out; the form keeps its values meanwhile.
+// Set when the API wants a sign-in before it posts; the form keeps its values meanwhile.
 const askedToSignIn = ref(false);
 
 // True while something typed or a moved score is waiting in the form, open or closed.
@@ -216,10 +216,6 @@ function closeModal() {
 }
 
 async function submitReview() {
-  if (!user.value) {
-    askedToSignIn.value = true;
-    return;
-  }
   if (typeof address.value === "string") {
     error.value = "Pick the address from the list.";
     return;
@@ -241,7 +237,13 @@ async function submitReview() {
     await (props.editing ? updateReview(props.editing.uid, data) : postReview(data));
   } catch (e) {
     // The form stays open with what was typed, so the visitor can try again.
-    error.value = e instanceof Error ? e.message : "Your review could not be saved.";
+    if (e instanceof SignInNeeded) {
+      // Also when a sign-in has run out: the page still thought it was good.
+      user.value = null;
+      askedToSignIn.value = true;
+    } else {
+      error.value = e instanceof Error ? e.message : "Your review could not be saved.";
+    }
     return;
   } finally {
     posting.value = false;

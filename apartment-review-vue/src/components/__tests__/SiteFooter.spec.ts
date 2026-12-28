@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { createPinia } from "pinia";
 import PrimeVue from "primevue/config";
 import router from "@/router";
+import { useFeatureStore } from "@/stores/features";
 import SiteFooter from "../SiteFooter.vue";
 
 enableAutoUnmount(afterEach);
@@ -12,7 +13,11 @@ async function openSite(address: string) {
   // Never "/": the home page needs the review data.
   await router.push(address);
   const site = mount(
-    { components: { SiteFooter }, template: "<RouterView /><SiteFooter />" },
+    {
+      components: { SiteFooter },
+      template: "<RouterView /><SiteFooter />",
+      setup: () => void useFeatureStore().fetchFeatures(),
+    },
     { global: { plugins: [createPinia(), PrimeVue, router] } },
   );
   await flushPromises();

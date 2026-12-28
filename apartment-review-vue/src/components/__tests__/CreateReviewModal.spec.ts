@@ -49,13 +49,13 @@ function apiAnswers(status: number, bodies: string[] = []) {
   return requested;
 }
 
-describe("CreateReviewModal sign-in gate", () => {
+describe("CreateReviewModal when posting takes a sign-in", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.stubGlobal("google", {
       accounts: { id: { initialize: () => {}, renderButton: () => {} } },
     });
-    apiAnswers(201);
+    apiAnswers(401);
   });
 
   afterEach(() => {
@@ -64,11 +64,14 @@ describe("CreateReviewModal sign-in gate", () => {
 
   it("asks a signed-out visitor to sign in and keeps what they typed", async () => {
     const modal = await mountModal();
+    await pickAddress(modal);
     await modal.find("#review").setValue("Great light, slow repairs.");
 
     await postButton(modal).trigger("click");
+    await flushPromises();
 
     expect(modal.emitted("submit")).toBeUndefined();
+    expect(modal.find(".p-message-error").exists()).toBe(false);
     expect(modal.text()).toContain(
       "Sign in to post. Your name is never shown with your review.",
     );
@@ -78,19 +81,16 @@ describe("CreateReviewModal sign-in gate", () => {
     );
   });
 
-  it("posts straight away for a signed-in user", async () => {
+  it("asks to sign in again when the sign-in has run out", async () => {
     useAuthStore().user = tom;
     const modal = await mountModal();
     await pickAddress(modal);
-    await modal.find("#review").setValue("Great light, slow repairs.");
 
     await postButton(modal).trigger("click");
     await flushPromises();
 
-    expect(modal.emitted("submit")?.[0][0]).toMatchObject({
-      reviewText: "Great light, slow repairs.",
-    });
-    expect(modal.text()).not.toContain("Sign in to post");
+    expect(modal.text()).toContain("Sign in to post.");
+    expect(modal.find(".google-button").exists()).toBe(true);
   });
 
   it("posts on the next click once the visitor has signed in", async () => {
@@ -98,8 +98,10 @@ describe("CreateReviewModal sign-in gate", () => {
     await pickAddress(modal);
     await modal.find("#review").setValue("Great light, slow repairs.");
     await postButton(modal).trigger("click");
+    await flushPromises();
 
     useAuthStore().user = tom;
+    apiAnswers(201);
     await modal.vm.$nextTick();
     await postButton(modal).trigger("click");
     await flushPromises();
@@ -114,7 +116,6 @@ describe("CreateReviewModal sign-in gate", () => {
 describe("CreateReviewModal posting", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
-    useAuthStore().user = tom;
   });
 
   afterEach(() => {
@@ -133,6 +134,18 @@ describe("CreateReviewModal posting", () => {
     expect(requested).toEqual(["/apartments/from-osm", "/reviews"]);
     expect(modal.emitted("submit")).toHaveLength(1);
     expect(modal.emitted("update:visible")?.at(-1)).toEqual([false]);
+  });
+
+  it("says nothing about signing in when anyone can post", async () => {
+    apiAnswers(201);
+    const modal = await mountModal();
+    await pickAddress(modal);
+
+    await postButton(modal).trigger("click");
+    await flushPromises();
+
+    expect(modal.emitted("submit")).toHaveLength(1);
+    expect(modal.text()).not.toContain("Sign in");
   });
 
   it("sends the unit number the reviewer typed", async () => {

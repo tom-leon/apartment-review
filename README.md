@@ -4,7 +4,7 @@ Rate the landlord, location, condition and quietness of a place you've rented, s
 
 **Live: [nobsrent.com.au](https://nobsrent.com.au)**
 
-A solo project, built and run end to end: a Vue 3 + TypeScript frontend, a FastAPI + Postgres backend, about 250 automated tests, a pipeline that tests and deploys every push, and hosting defined as code.
+A solo project, built and run end to end: a Vue 3 + TypeScript frontend, a FastAPI + Postgres backend, over 300 automated tests, a pipeline that tests and deploys every push, and hosting defined as code.
 
 ![Home page: a night sky, the headline "Tell the next tenant what it's really like", a "Review an apartment" button, a search bar and three recently reviewed apartments with street photos and scores](docs/screenshot-home.png)
 
@@ -20,8 +20,8 @@ Everything below is on the live site.
 - **Search** by street, suburb or postcode. "rd" finds "Road", and "5/12 Smith St" finds number 12.
 - **Read.** Click an apartment to see each review in full with its four ratings.
 - **A page per rental.** Every reviewed rental has its own address, such as `/rental/12-smith-street-fitzroy-victoria-3065`, with all its reviews. The address on a card links to it.
-- **Post.** Sign in with Google, look up the address, set four ratings from 0 to 100 and write. One review per person per apartment.
-- **Change your mind.** "My reviews" lists what you wrote and lets you edit or delete each one. "Delete my account" removes the account and every review with it.
+- **Post.** Look up the address, set four ratings from 0 to 100 and write. No sign-in is needed while the site is young; a switch on the admin page turns it on.
+- **Change your mind.** "My reviews" lists what you posted while signed in with Google and lets you edit or delete each one. "Delete my account" removes the account and every one of those reviews.
 - **Site pages.** About, Terms, Privacy, Contact and "Report a review".
 - **Admin page** for the site owner: hide, edit or delete a review, make a user an admin, flip a feature switch. All of it happens in the list itself, with no edit screens.
 
@@ -81,7 +81,7 @@ The browser also talks to OpenStreetMap (address look-up) and Google (sign-in bu
 
 ## Tests
 
-161 backend tests and 138 frontend tests. No database server is needed: a backend test that needs a database gets a fresh in-memory one.
+169 backend tests and 151 frontend tests. No database server is needed: a backend test that needs a database gets a fresh in-memory one.
 
 ```bash
 cd apartment-review-fastapi && uv run pytest
@@ -113,8 +113,6 @@ Street photos need a Google Maps key in `GOOGLE_MAPS_API_KEY`. Without one the c
 
 - **AI answers.** The AI switch in the search bar changes how the bar looks; asking a question answers "AI answers are coming soon."
 - **Checking reviews before they go public.** A review is public the moment it is posted. Screening for spam, abuse, defamation and leaked personal details is planned, and the `status` column it needs is already there.
-- **A page and a link of its own for each apartment.** Reviews open in a modal on the home page today.
-- **A custom domain.**
 
 The order and the reasoning are in [roadmap.md](roadmap.md). Its "Where things stand" table dates from 8 November, before the site went live.
 

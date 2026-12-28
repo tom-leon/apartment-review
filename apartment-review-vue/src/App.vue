@@ -10,8 +10,10 @@ import GoogleSignIn from "@/components/GoogleSignIn.vue";
 import NightSky from "@/components/NightSky.vue";
 import SiteFooter from "@/components/SiteFooter.vue";
 import { useAuthStore } from "@/stores/auth";
+import { useFeatureStore } from "@/stores/features";
 
 const auth = useAuthStore();
+const features = useFeatureStore();
 const { user } = storeToRefs(auth);
 const router = useRouter();
 
@@ -39,9 +41,12 @@ async function deleteAccount() {
 }
 
 onMounted(async () => {
-  await auth.fetchMe();
+  await Promise.all([auth.fetchMe(), features.fetchFeatures()]);
   // Not signed in here but signed in to Google: Google's small corner card saves them the sign-in window.
-  if (!user.value && typeof google !== "undefined") google.accounts.id.prompt();
+  // Left out while anyone can post, so that nobody thinks they have to sign in.
+  if (!user.value && features.switchedOn.includes("sign_in_to_post") && typeof google !== "undefined") {
+    google.accounts.id.prompt();
+  }
 });
 </script>
 

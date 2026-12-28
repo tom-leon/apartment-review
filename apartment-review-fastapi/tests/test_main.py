@@ -72,7 +72,8 @@ PICKED = {"osm_type": "way", "osm_id": 123}
 @pytest.fixture(autouse=True)
 def openstreetmap(client):
     """A stand-in for OpenStreetMap: it knows one place, way 123, and counts how
-    often it is asked."""
+    often it is asked. Addresses picked in an earlier test are forgotten."""
+    apartments._picks.clear()
     asked = []
 
     def looked_up_address(picked: PickedPlace) -> OSMAddressData:
@@ -85,8 +86,15 @@ def openstreetmap(client):
     return asked
 
 
-def test_someone_who_is_not_signed_in_cannot_add_an_apartment(
-    client, db, openstreetmap
+def test_anyone_can_pick_an_address_while_the_sign_in_switch_is_off(client, db):
+    response = client.post("/apartments/from-osm", json=PICKED)
+
+    assert response.status_code == 201
+    assert db.query(Apartment).one().street == "Smith Street"
+
+
+def test_picking_an_address_needs_sign_in_while_the_switch_is_on(
+    client, db, openstreetmap, sign_in_switch_on
 ):
     response = client.post("/apartments/from-osm", json=PICKED)
 
@@ -236,6 +244,17 @@ def test_the_twenty_first_address_picked_in_one_day_has_to_wait_until_tomorrow(
     assert response.status_code == 429
     # The map is not asked again either.
     assert len(openstreetmap) == 20
+
+
+def test_after_a_hundred_addresses_in_one_day_the_next_visitor_has_to_sign_in(
+    client, openstreetmap
+):
+    for _ in range(100):
+        assert client.post("/apartments/from-osm", json=PICKED).status_code == 201
+
+    assert client.post("/apartments/from-osm", json=PICKED).status_code == 401
+    # The map is not asked again either.
+    assert len(openstreetmap) == 100
 
 
 def test_a_place_outside_australia_cannot_be_saved(monkeypatch):

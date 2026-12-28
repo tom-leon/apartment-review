@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { postReview, type NewReview } from "../review";
+import { postReview, SignInNeeded, type NewReview } from "../review";
 
 const review: NewReview = {
   place: {
@@ -110,13 +110,13 @@ describe("posting a review", () => {
     await expect(postReview(review)).rejects.toThrow("You’ve reached today’s limit. Try again tomorrow.");
   });
 
-  it("asks to sign in again when the sign-in has run out", async () => {
+  it("says so when posting takes a sign-in", async () => {
     apiAnswers({
       "/apartments/from-osm": [201, { uid: "a1" }],
       "/reviews": [401, { detail: "Sign in first" }],
     });
 
-    await expect(postReview(review)).rejects.toThrow("Sign in again to post your review.");
+    await expect(postReview(review)).rejects.toThrow(SignInNeeded);
   });
 
   it("does not post a review when the apartment cannot be saved", async () => {

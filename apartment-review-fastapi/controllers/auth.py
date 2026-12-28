@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from config import google_client_id
+from controllers.features import switched_on_features
 from database import db_dependency
 from models import Review, User
 from schemas import GoogleCredential
@@ -77,12 +78,26 @@ def delete_account(db: Session, user: User) -> None:
     db.commit()
 
 
-def current_user(request: Request, db: db_dependency) -> User:
-    """The signed-in user, from the session cookie; 401 when there is none."""
+def user_if_signed_in(request: Request, db: db_dependency) -> Optional[User]:
+    """The signed-in user, from the session cookie; None when there is none."""
     user_uid = request.session.get("user_uid")
-    user = db.get(User, UUID(user_uid)) if user_uid else None
+    return db.get(User, UUID(user_uid)) if user_uid else None
+
+
+def current_user(user: Annotated[Optional[User], Depends(user_if_signed_in)]) -> User:
+    """The signed-in user; 401 when there is none."""
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Sign in first"
         )
+    return user
+
+
+def reviewer(
+    user: Annotated[Optional[User], Depends(user_if_signed_in)], db: db_dependency
+) -> Optional[User]:
+    """Who is posting a review: the signed-in user, or None for a visitor who is not
+    signed in. While the "sign_in_to_post" switch is on, that visitor gets a 401."""
+    if "sign_in_to_post" in switched_on_features(db).unwrap():
+        return current_user(user)
     return user

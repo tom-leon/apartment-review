@@ -28,19 +28,26 @@ class ReviewError(Enum):
     NO_APARTMENT = "no_apartment"
     ALREADY_REVIEWED = "already_reviewed"
     TOO_MANY_TODAY = "too_many_today"
+    SIGN_IN_FIRST = "sign_in_first"
 
 
 # Far more than a tenant writes in a day; stops one account filling the site with junk.
 REVIEWS_A_DAY = 10
+# For everyone who is not signed in, added together: they cannot be told apart. After
+# that, visitors have to sign in to post until the next day.
+VISITOR_REVIEWS_A_DAY = 50
 
 
 def create_review(
-    db: Session, user_uid: UUID, review_data: ReviewCreate
+    db: Session, user_uid: Optional[UUID], review_data: ReviewCreate
 ) -> Result[Review, ReviewError]:
-    """Save a new review, one per person per apartment; visitors see it at once"""
+    """Save a new review, one per signed-in person per apartment; visitors see it at
+    once. No user_uid: whoever wrote it is not signed in"""
     if get_apartment_by_id(db, review_data.apartment_uid) is None:
         return Failure(ReviewError.NO_APARTMENT)
-    if get_user_review_for_apartment(db, review_data.apartment_uid, user_uid):
+    if user_uid and get_user_review_for_apartment(
+        db, review_data.apartment_uid, user_uid
+    ):
         return Failure(ReviewError.ALREADY_REVIEWED)
     posted_today = (
         db.query(Review)
@@ -50,8 +57,10 @@ def create_review(
         )
         .count()
     )
-    if posted_today >= REVIEWS_A_DAY:
+    if user_uid and posted_today >= REVIEWS_A_DAY:
         return Failure(ReviewError.TOO_MANY_TODAY)
+    if not user_uid and posted_today >= VISITOR_REVIEWS_A_DAY:
+        return Failure(ReviewError.SIGN_IN_FIRST)
     review = Review(user_uid=user_uid, **review_data.model_dump())
     db.add(review)
     db.commit()

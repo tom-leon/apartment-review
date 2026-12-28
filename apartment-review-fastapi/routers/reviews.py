@@ -1,10 +1,10 @@
-from typing import Annotated
+from typing import Annotated, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from returns.result import Failure, Success
 
-from controllers.auth import current_user
+from controllers.auth import current_user, reviewer
 from database import db_dependency
 from models import User
 from schemas import MyReviewResponse, ReviewCreate, ReviewResponse, ReviewUpdate
@@ -36,6 +36,7 @@ HTTP_ERRORS = {
         status.HTTP_429_TOO_MANY_REQUESTS,
         "You have reached today's limit of reviews. Try again tomorrow",
     ),
+    ReviewError.SIGN_IN_FIRST: (status.HTTP_401_UNAUTHORIZED, "Sign in first"),
 }
 
 
@@ -48,9 +49,13 @@ def review_http_error(error: ReviewError) -> HTTPException:
 @router.post(
     "/reviews", response_model=ReviewResponse, status_code=status.HTTP_201_CREATED
 )
-def post_review(review_data: ReviewCreate, user: signed_in_user, db: db_dependency):
+def post_review(
+    review_data: ReviewCreate,
+    user: Annotated[Optional[User], Depends(reviewer)],
+    db: db_dependency,
+):
     """Post your review of an apartment. Visitors see it straight away."""
-    match create_review(db, user.uid, review_data):
+    match create_review(db, user.uid if user else None, review_data):
         case Success(review):
             return review
         case Failure(error):

@@ -16,10 +16,11 @@ class Review(SQLModel, table=True):
     apartment_uid: UUID = Field(
         foreign_key="apartment.uid", index=True, description="Reference to apartment"
     )
-    user_uid: UUID = Field(
+    user_uid: Optional[UUID] = Field(
+        default=None,
         foreign_key="user.uid",
         index=True,
-        description="Reference to user who wrote the review",
+        description="Who wrote the review; empty when posted without signing in",
     )
 
     # Review content

@@ -1,7 +1,7 @@
 <template>
   <main class="text-page">
     <h1>Privacy</h1>
-    <p>Last updated 4 December 2026</p>
+    <p>Last updated 29 December 2026</p>
 
     <h2>What we keep when you sign in</h2>
     <p>
@@ -18,7 +18,11 @@
         time.
       </li>
     </ul>
-    <p>Your name and email address are never shown with a review.</p>
+    <p>
+      If you are signed in, the review is linked to your account. If you are not, we save it without
+      a name, an email address or an account. Your name and email address are never shown with a
+      review.
+    </p>
 
     <h2>Cookies</h2>
     <p>
@@ -49,8 +53,9 @@
     <h2>Deleting your account</h2>
     <p>
       “Delete my account”, in the menu under your name, removes your account and every review you
-      wrote, straight away. They are gone from the database’s history within 6 hours. The addresses
-      you reviewed stay saved; they say nothing about you.
+      posted while signed in, straight away. They are gone from the database’s history within 6
+      hours. The addresses you reviewed stay saved; they say nothing about you. A review you posted
+      without signing in stays too, because nothing links it to you.
     </p>
 
     <h2>Who can see private details</h2>

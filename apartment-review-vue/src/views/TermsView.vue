@@ -1,7 +1,7 @@
 <template>
   <main class="text-page">
     <h1>Terms</h1>
-    <p>Last updated 6 December 2026</p>
+    <p>Last updated 29 December 2026</p>
 
     <h2>What this site is</h2>
     <!-- TODO: replace [business name] with the registered business name. -->
@@ -12,7 +12,7 @@
 
     <h2>Posting a review</h2>
     <ul>
-      <li>You sign in with Google.</li>
+      <li>We may ask you to sign in with Google first.</li>
       <li>You must be 18 or over.</li>
       <li>You can post one review for each home.</li>
       <li>Your review appears as soon as you post it. Nobody checks it first.</li>
@@ -34,9 +34,13 @@
       <li>Your review stays yours. You let us show it on the site.</li>
       <li>
         “Delete my account”, in the menu under your name, removes your account and every review you
-        wrote.
+        posted while signed in.
       </li>
-      <li>“My reviews”, in the same menu, lets you edit or delete a single review.</li>
+      <li>“My reviews”, in the same menu, lets you edit or delete a single one of them.</li>
+      <li>
+        A review you post without signing in is not linked to you, so you cannot edit or delete it
+        later.
+      </li>
     </ul>
 
     <h2>Removing reviews</h2>

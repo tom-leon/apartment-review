@@ -24,8 +24,10 @@ export interface NewReview {
   showPostDate: boolean;
 }
 
+/** The API does this only for someone who is signed in. */
+export class SignInNeeded extends Error {}
+
 const FAILURES: Record<number, string> = {
-  401: "Sign in again to post your review.",
   409: "You’ve already reviewed this place.",
   429: "You’ve reached today’s limit. Try again tomorrow.",
 };
@@ -38,6 +40,7 @@ async function send(path: string, body: unknown, method = "POST") {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  if (response.status === 401) throw new SignInNeeded();
   if (!response.ok) {
     throw new Error(FAILURES[response.status] ?? "Your review could not be saved.");
   }

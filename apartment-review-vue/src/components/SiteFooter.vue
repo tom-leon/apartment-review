@@ -6,7 +6,7 @@
       <RouterLink to="/contact?about=review">Report a review</RouterLink>
       <RouterLink to="/terms">Terms</RouterLink>
       <RouterLink to="/privacy">Privacy</RouterLink>
-      <a v-if="showCoffee" class="coffee" :href="COFFEE_URL" target="_blank" rel="noopener">
+      <a v-if="switchedOn.includes('coffee')" class="coffee" :href="COFFEE_URL" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M8 2.5c-.8 1 .8 2-.1 3M12 2.5c-.8 1 .8 2-.1 3" />
           <path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
@@ -20,23 +20,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { apiUrl } from "@/stores/apartment";
+import { storeToRefs } from "pinia";
+import { useFeatureStore } from "@/stores/features";
 
 // The tip page on Buy Me a Coffee.
 const COFFEE_URL = "https://buymeacoffee.com/thannyboy";
 
-// Hidden unless an admin switches "coffee" on in the admin page.
-const showCoffee = ref(false);
-
-onMounted(async () => {
-  try {
-    const response = await fetch(apiUrl("/features"));
-    showCoffee.value = response.ok && (await response.json()).includes("coffee");
-  } catch {
-    // No answer from the backend: leave the link hidden.
-  }
-});
+// The link is hidden unless an admin switches "coffee" on in the admin page.
+const { switchedOn } = storeToRefs(useFeatureStore());
 </script>
 
 <style scoped>

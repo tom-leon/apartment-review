@@ -8,6 +8,7 @@ from sqlmodel import SQLModel
 
 from controllers import auth
 import main
+from models import FeatureFlag
 from schemas import GoogleCredential
 
 
@@ -43,6 +44,13 @@ def client(testing_session):
     main.app.dependency_overrides[main.get_db] = override_get_db
     yield TestClient(main.app)
     main.app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def sign_in_switch_on(db):
+    """Posting takes a sign-in, as an admin can choose on the admin page."""
+    db.add(FeatureFlag(name="sign_in_to_post", enabled=True))
+    db.commit()
 
 
 @pytest.fixture

@@ -8,14 +8,15 @@ import SiteFooter from "@/components/SiteFooter.vue";
 
 const tom = { uid: "u1", name: "Tom Leon", email: "tom@example.com" };
 
-/** Stand in for the API: /auth/me answers as given, everything else is an empty list. */
-function apiAnswers(me: { status: number; body: unknown }) {
+/** Stand in for the API: /auth/me and the switched-on features answer as given, everything else is an empty list. */
+function apiAnswers(me: { status: number; body: unknown }, features: string[] = []) {
   const requests: { url: string; method: string }[] = [];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     requests.push({ url, method: init?.method ?? "GET" });
     if (init?.method === "DELETE") return new Response(null, { status: 204 });
     if (url.endsWith("/auth/me")) return new Response(JSON.stringify(me.body), me);
     if (url.endsWith("/auth/logout")) return new Response(null, { status: 204 });
+    if (url.endsWith("/features")) return new Response(JSON.stringify(features));
     return new Response("[]", { status: 200 });
   });
   return requests;
@@ -95,7 +96,7 @@ describe("App header", () => {
   });
 
   it("greets the signed-in user by first name", async () => {
-    const requests = apiAnswers({ status: 200, body: tom });
+    const requests = apiAnswers({ status: 200, body: tom }, ["sign_in_to_post"]);
 
     const app = await mountApp();
 
@@ -114,12 +115,20 @@ describe("App header", () => {
     expect(app.find("header").text()).not.toContain("G’day ");
   });
 
-  it("offers Google's quick sign-in card when nobody is signed in", async () => {
-    apiAnswers({ status: 401, body: { detail: "Sign in first" } });
+  it("offers Google's quick sign-in card when nobody is signed in and posting takes a sign-in", async () => {
+    apiAnswers({ status: 401, body: { detail: "Sign in first" } }, ["sign_in_to_post"]);
 
     await mountApp();
 
     expect(quickSignInOffers).toBe(1);
+  });
+
+  it("does not offer Google's quick sign-in card while anyone can post", async () => {
+    apiAnswers({ status: 401, body: { detail: "Sign in first" } });
+
+    await mountApp();
+
+    expect(quickSignInOffers).toBe(0);
   });
 
   it("signing out tells the server and brings the Google button back", async () => {
