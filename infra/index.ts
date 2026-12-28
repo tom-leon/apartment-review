@@ -81,6 +81,7 @@ const databaseUrl = pulumi.secret(neonProject.connectionUri);
 // the Pages build needs the backend's URL, and the backend needs the Pages origin.
 const pagesProjectName = "apartment-review";
 const frontendOrigin = `https://${pagesProjectName}.pages.dev`;
+const siteDomain = "nobsrent.com.au";
 
 // =================================================================================
 // 2. DigitalOcean App Platform — FastAPI backend, built from the repo's Dockerfile
@@ -90,6 +91,8 @@ const backendApp = new digitalocean.App("apartment-review-backend", {
   spec: {
     name: "apartment-review-backend",
     region: doRegion,
+    // The "api" record itself is set by hand in Cloudflare's DNS.
+    domainNames: [{ name: `api.${siteDomain}`, type: "ALIAS" }],
     services: [
       {
         name: "api",
@@ -111,7 +114,7 @@ const backendApp = new digitalocean.App("apartment-review-backend", {
           },
           {
             key: "CORS_ORIGINS",
-            value: frontendOrigin,
+            value: `${frontendOrigin},https://${siteDomain}`,
           },
           {
             key: "GOOGLE_CLIENT_ID",
