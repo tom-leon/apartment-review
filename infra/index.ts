@@ -92,7 +92,7 @@ const backendApp = new digitalocean.App("apartment-review-backend", {
     name: "apartment-review-backend",
     region: doRegion,
     // The "api" record itself is set by hand in Cloudflare's DNS.
-    domainNames: [{ name: `api.${siteDomain}`, type: "ALIAS" }],
+    domainNames: [{ name: `api.${siteDomain}`, type: "PRIMARY" }],
     services: [
       {
         name: "api",
@@ -161,6 +161,9 @@ const frontendProject = new cloudflare.PagesProject("apartment-review-frontend",
     buildCommand: "npm run build",
     destinationDir: "dist",
     rootDir: "apartment-review-vue",
+    // Cloudflare's visitor counter, switched on in its dashboard. Without these two lines, pulumi would switch it off.
+    webAnalyticsTag: "9d14c4606d6f4692b89d848f0308230b",
+    webAnalyticsToken: "f6a04d018a5e45ef9361316623fb1dc6",
   },
   source: {
     type: "github",
@@ -174,9 +177,9 @@ const frontendProject = new cloudflare.PagesProject("apartment-review-frontend",
   deploymentConfigs: {
     production: {
       environmentVariables: {
-        // The browser calls the frontend's own /api, and functions/api/[[path]].js
-        // passes it on to BACKEND_URL. One site, so the sign-in cookie is sent.
-        VITE_API_URL: "/api",
+        // The browser calls the backend directly. Both addresses end in the same domain,
+        // so the sign-in cookie is sent. BACKEND_URL is for the functions/ files.
+        VITE_API_URL: `https://api.${siteDomain}`,
         BACKEND_URL: backendApp.liveUrl,
         VITE_GOOGLE_CLIENT_ID: googleClientId,
       },

@@ -1,6 +1,9 @@
 name: apartment-review-infra
 runtime: nodejs
 description: Cloudflare Pages (frontend) + DigitalOcean App Platform (backend) + Neon (Postgres) for apartment-review
+# This stack's records are on this Mac (~/.pulumi), whatever `pulumi login` says.
+backend:
+  url: file://~
 packages:
   neon:
     source: terraform-provider
