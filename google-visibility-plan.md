@@ -12,30 +12,35 @@
 2. **Page address**: address words, `/rental/12-smith-st-fitzroy-vic-3065`.
 3. **Home page card**: a click keeps opening the read modal; the address on the card becomes a link to the page.
 4. **Home page title**: "Dear Next Tenant – honest rental reviews in Australia". The site name on the pages changes to "Dear Next Tenant".
+   - Since 2026-12-21 the name is **NoBSRent**, at nobsrent.com.au (d4aaa9c).
+5. **Findable by name** (2026-12-29): the site shows up when someone types "nobsrent" into Google.
 
 ## Progress
 
-![](https://img.shields.io/badge/PROGRESS-3%2F5_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-21%2F24-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/RENTAL_PAGES-LIVE-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/ON_GOOGLE-NOT_YET-d73a49?style=for-the-badge)
+![](https://img.shields.io/badge/PROGRESS-4%2F6_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-26%2F30-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/RENTAL_PAGES-LIVE-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/ON_GOOGLE-NOT_YET-d73a49?style=for-the-badge)
 
 ```
-TASKS   🟩🟩🟩⬜⬜   3 / 5
-STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜   21 / 24
+TASKS   🟩🟩🟩🟩⬜⬜   4 / 6
+STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜   26 / 30
 ```
 
 | # | Task | Status | Steps |
 |---|---|---|---|
 | 1 | Basics on every page | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
 | 2 | One page per rental | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩🟩🟩 7/7 |
-| 3 | The page arrives already filled in | ![](https://img.shields.io/badge/BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
+| 3 | The page arrives already filled in | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
 | 4 | List of all pages for Google | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩 4/4 |
-| 5 | **Tell Google (manual)** | ![](https://img.shields.io/badge/BLOCKED-8b949e?style=flat-square) | ⬜⬜⬜ 0/3 |
+| 5 | **Tell Google (manual)** | ![](https://img.shields.io/badge/BLOCKED-8b949e?style=flat-square) | ⬜⬜⬜⬜ 0/4 |
+| 6 | Let Google read the site, under one address | ![](https://img.shields.io/badge/BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
 
 **Milestones**
 
 - ✅ Task 1 live 2026-12-20 (ec2bef7): tab titles, link preview, robots file.
 - ✅ Tasks 2 and 4 live 2026-12-20 (2a81795, 723bf77): a page per rental, the list of pages for Google.
+- ✅ Task 3 live 2026-12-20 (0d4b147): a rental page arrives with its title and reviews in it.
+- ✅ The site moved to nobsrent.com.au, checked live 2026-12-27.
 
-**🔴 Next: commit Task 3, check a live rental page as a crawler sees it, then Task 5.**
+**🔴 Next: put Task 6 live, then Task 5.**
 
 - All four decisions answered 2026-12-20.
 
@@ -84,7 +89,9 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩
 
 **Changed since:**
 
-- Nothing yet.
+- 2026-12-20: every rental has its own page, and Google gets a list of all pages.
+- 2026-12-21: the site is called NoBSRent and lives at nobsrent.com.au.
+- 2026-12-29: `robots.txt` turned out to block `/api`, where every page loads its reviews. Google's copy of the home page and of each rental page ended in "Failed to fetch". Task 6 fixes it.
 
 ## Design
 
@@ -126,7 +133,7 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 1. The word in the address: `/rental/` or `/apartment/`.
    - `/rental/` matches the site's new wording.
 2. Which pages Google is told to skip.
-   - Proposed: `/my-reviews` and `/api`.
+   - Since 2026-12-29 only `/my-reviews`. Google needs `/api` to load the reviews (Task 6).
 
 ## Global constraints
 
@@ -150,7 +157,7 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 ## How to run this plan
 
 - 🔴 Tasks run in order, 1 to 4.
-- 🔒 Task 5 waits for the new domain.
+- 🔒 Task 5 waits until Task 6 is live.
 - Each task ends with the changes shown and a commit question.
 - Run backend commands from `apartment-review-fastapi`, frontend commands from `apartment-review-vue` on Node 22 (`nvm use`).
 
@@ -175,7 +182,7 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 - [x] ✅ **Step 3: Each page gets its own tab title**
   - Test: "the About page says About in the tab".
 - [x] ✅ **Step 4: `robots.txt`**
-  - Allows everything except `/api` and `/my-reviews`.
+  - Allows everything except `/api` and `/my-reviews`. Task 6 opened `/api` again.
 - [x] ✅ **Step 5: Checks**
   - Run: `cd apartment-review-vue && nvm use && npm test && npm run type-check && npm run build`
   - Expected: all pass; `grep -c 'name="description"' dist/index.html` gives 1.
@@ -215,9 +222,9 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 - [x] ✅ **Step 7: Look at the page**
   - On a computer and a phone, with the longest review allowed and a one-word review.
 
-## 🟡 Task 3: The page arrives already filled in
+## ✅ Task 3: The page arrives already filled in
 
-![](https://img.shields.io/badge/TASK_3-BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) 🟩🟩🟩🟩🟩 **5/5** · built 2026-12-20, not committed
+![](https://img.shields.io/badge/TASK_3-DONE-2ea44f?style=flat-square) 🟩🟩🟩🟩🟩 **5/5** · commit 0d4b147 · 2026-12-20, live
 
 **Files**
 
@@ -273,36 +280,75 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 
 ## 🔒 Task 5: Tell Google (manual)
 
-![](https://img.shields.io/badge/TASK_5-BLOCKED-8b949e?style=flat-square) ⬜⬜⬜ **0/3** · blocked until the new domain is live
+![](https://img.shields.io/badge/TASK_5-BLOCKED-8b949e?style=flat-square) ⬜⬜⬜⬜ **0/4** · blocked until Task 6 is live
 
 > [!WARNING]
-> Wait for the new domain. Pages that Google learns under `apartment-review.pages.dev` would have to be learned again under the new name.
+> Wait until Task 6 is live. Until then Google's copy of every page ends in "Failed to fetch".
 
 > [!CAUTION]
-> Clicks in Google's and Cloudflare's dashboards, done by the owner. The exact clicks are looked up in Google's current help pages when this task starts.
+> Clicks in Google's and Cloudflare's dashboards, done by the owner. Labels read in their help pages on 2026-12-29.
 
 - [ ] 🔲 **Step 1: Add the site to Google Search Console**
-  - Google's free dashboard for site owners.
+  - Google's free dashboard for site owners: [search.google.com/search-console](https://search.google.com/search-console).
+  - Dropdown of properties → **+ Add property** → **Website property** → **Domain** → `nobsrent.com.au`.
+  - Google then asks for proof that the domain is yours ([its steps](https://support.google.com/webmasters/answer/9008080)).
+    - If Cloudflare is in its list: choose it, then **Start verification**.
+    - If not: choose **Any DNS provider** and copy the TXT text it shows. Add it in Cloudflare, in the DNS records of `nobsrent.com.au`: type TXT, name `@`.
 - [ ] 🔲 **Step 2: Hand it the sitemap address**
-- [ ] 🔲 **Step 3: Ask it to look at one rental page**
-  - Expected: Google's copy of the page shows the address and the review text.
+  - **Sitemaps** report → box **Add a new sitemap** → `https://nobsrent.com.au/sitemap.xml` → **Submit**.
+- [ ] 🔲 **Step 3: Ask it to read the home page and one rental page**
+  - Search bar at the top → paste `https://nobsrent.com.au/` → **Request indexing**. The same for one rental page.
+  - Expected: **View crawled page** shows the address and the review text.
+  - Google says reading a page takes [a few days to a few weeks](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl), and does not promise to list it.
+- [ ] 🔲 **Step 4: Make `www.nobsrent.com.au` open**
+  - Today it opens nothing: the name does not exist yet.
+  - Cloudflare → **Workers & Pages** → the site's project → **Custom domains** → **Set up a custom domain** → `www.nobsrent.com.au` → **Continue** → confirm the record it shows ([its steps](https://developers.cloudflare.com/pages/configuration/custom-domains/)).
+  - Expected: it sends people to `nobsrent.com.au` (Task 6, step 2).
+
+## 🟡 Task 6: Let Google read the site, under one address
+
+![](https://img.shields.io/badge/TASK_6-BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) 🟩🟩🟩🟩🟩 **5/5** · built 2026-12-29, not committed
+
+**Files**
+
+- `apartment-review-vue/public/robots.txt`, `public/_routes.json` (new)
+- `apartment-review-vue/functions/_middleware.js` (new)
+- `apartment-review-vue/src/views/NotFoundView.vue` (new), `src/router/index.ts`
+- `apartment-review-vue/index.html`
+
+**Interfaces**
+
+- None.
+
+- [x] ✅ **Step 1: Google may load the reviews**
+  - `robots.txt` no longer blocks `/api`.
+  - Test: "may load the reviews, which every page asks the API for".
+- [x] ✅ **Step 2: One address**
+  - `apartment-review.pages.dev` and `www.nobsrent.com.au` send people to the same page on `nobsrent.com.au`.
+  - Every page names the one address it belongs under, so `/about/` and `/contact?about=review` do not count as extra pages.
+- [x] ✅ **Step 3: An address with no page says "not found"**
+  - Before: `/nope` opened an empty page and told Google it was a real one.
+- [x] ✅ **Step 4: The site's name, written for Google**
+  - `index.html` names the site "NoBSRent", also written "No BS Rent".
+- [x] ✅ **Step 5: Checks**
+  - Run: `cd apartment-review-vue && nvm use && npm test && npm run type-check && npm run build`
+  - Run: `cd apartment-review-vue && VITE_API_URL=/api npm run build-only && npx wrangler@4 pages dev dist --binding BACKEND_URL=http://localhost:8100 --port 8788`
+  - Expected: `/nope` answers 404, `/about` answers 200, and with `-H "Host: www.nobsrent.com.au"` it answers 301.
+  - Passed 2026-12-29. With what `robots.txt` blocks left out, the home page and a rental page show their reviews. Lighthouse 12.8.2 gives 100 out of 100 for SEO on the home page, About and a rental page.
 
 ## Found while planning, not in this plan
 
-🔲 **The live site is stuck on an old build**
+✅ **The live site was stuck on an old build**
 
-- Cloudflare has not finished a build since 1:49 am on 2026-12-06.
-- Nothing in this plan goes live until that clears.
+- Cleared by 2026-12-20: tasks 1 to 4 went live that day.
 
-🔲 **Suburb is being added to rentals by other work**
+✅ **Suburb added to rentals by other work**
 
-- Uncommitted on 2026-12-06: `migrations/versions/b7c2e9d4a1f3_add_suburb_to_apartment.py`.
-- The address words in Task 2 use the suburb, so Task 2 starts after that lands.
+- Landed 2026-12-20 (47e6760), before Task 2.
 
-🔲 **Domain move**
+✅ **Domain move**
 
-- Name picked: `dearnexttenant`. Nothing bought.
-- With the move: a line in each page naming its one true address, and the old address sending visitors on to the new one.
+- Moved to `nobsrent.com.au` (d4aaa9c). The line naming each page's one address, and the old address sending visitors on, are in Task 6.
 
 🔲 **One page per suburb** ("rental reviews Fitzroy")
 

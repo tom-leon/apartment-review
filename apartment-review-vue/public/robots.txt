@@ -1,5 +1,5 @@
+# /api stays open: Google runs each page, and the page loads its reviews from there.
 User-agent: *
-Disallow: /api
 Disallow: /my-reviews
 
 Sitemap: https://nobsrent.com.au/sitemap.xml

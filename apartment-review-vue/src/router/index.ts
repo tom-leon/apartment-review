@@ -3,6 +3,7 @@ import AboutView from "../views/AboutView.vue";
 import ContactView from "../views/ContactView.vue";
 import HomeView from "../views/HomeView.vue";
 import MyReviewsView from "../views/MyReviewsView.vue";
+import NotFoundView from "../views/NotFoundView.vue";
 import PrivacyView from "../views/PrivacyView.vue";
 import RentalView from "../views/RentalView.vue";
 import TermsView from "../views/TermsView.vue";
@@ -52,6 +53,12 @@ const router = createRouter({
       name: "contact",
       meta: { title: "Contact" },
       component: ContactView,
+    },
+    {
+      path: "/:missing(.*)*",
+      name: "not-found",
+      meta: { title: "Page not found" },
+      component: NotFoundView,
     },
   ],
 });
