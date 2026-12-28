@@ -25,4 +25,6 @@ EXPOSE 8000
 
 # Bring the database tables up to date, then run the application. A migration that
 # fails stops the container from starting, so a broken deploy never serves.
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000"]
+# --forwarded-allow-ips: believe the host when it says a visitor came over https, so
+# the admin page's links are https too.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000 --forwarded-allow-ips='*'"]
