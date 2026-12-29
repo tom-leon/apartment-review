@@ -2,7 +2,7 @@
   <main>
     <h1>My reviews</h1>
     <Message v-if="error" severity="error">{{ error }}</Message>
-    <p v-if="reviews === null">Sign in to see your reviews.</p>
+    <SignInNotice v-if="reviews === null"><strong>Sign in to see your reviews.</strong></SignInNotice>
     <p v-else-if="reviews?.length === 0">You haven’t reviewed a place yet.</p>
     <section v-for="review in reviews" :key="review.uid">
       <header>
@@ -44,6 +44,7 @@ import Dialog from "primevue/dialog";
 import Message from "primevue/message";
 import CreateReviewModal from "@/components/CreateReviewModal.vue";
 import ReviewInFull from "@/components/ReviewInFull.vue";
+import SignInNotice from "@/components/SignInNotice.vue";
 import { useAuthStore } from "@/stores/auth";
 import { deleteReview, fetchMyReviews, type MyReview } from "@/stores/review";
 

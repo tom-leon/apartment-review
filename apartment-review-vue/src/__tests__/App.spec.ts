@@ -58,14 +58,21 @@ async function choose(app: MountedApp, choice: string) {
 }
 
 describe("App header", () => {
+  let googleIsSetUp = false;
   let quickSignInOffers = 0;
 
   beforeEach(() => {
+    googleIsSetUp = false;
     quickSignInOffers = 0;
     vi.stubEnv("VITE_API_URL", "https://api.example.com");
     vi.stubGlobal("google", {
       accounts: {
-        id: { initialize: () => {}, renderButton: () => {}, prompt: () => quickSignInOffers++ },
+        id: {
+          initialize: () => (googleIsSetUp = true),
+          renderButton: () => {},
+          // Google shows its card only after it has been set up, which the button does.
+          prompt: () => googleIsSetUp && quickSignInOffers++,
+        },
       },
     });
   });
@@ -106,13 +113,21 @@ describe("App header", () => {
     expect(quickSignInOffers).toBe(0);
   });
 
-  it("shows the Google button when nobody is signed in", async () => {
-    apiAnswers({ status: 401, body: { detail: "Sign in first" } });
+  it("shows the Google button when nobody is signed in and posting takes a sign-in", async () => {
+    apiAnswers({ status: 401, body: { detail: "Sign in first" } }, ["sign_in_to_post"]);
 
     const app = await mountApp();
 
     expect(app.find(".google-button").exists()).toBe(true);
     expect(app.find("header").text()).not.toContain("G’day ");
+  });
+
+  it("shows no Google button while anyone can post", async () => {
+    apiAnswers({ status: 401, body: { detail: "Sign in first" } });
+
+    const app = await mountApp();
+
+    expect(app.find(".google-button").exists()).toBe(false);
   });
 
   it("offers Google's quick sign-in card when nobody is signed in and posting takes a sign-in", async () => {
@@ -132,7 +147,7 @@ describe("App header", () => {
   });
 
   it("signing out tells the server and brings the Google button back", async () => {
-    const requests = apiAnswers({ status: 200, body: tom });
+    const requests = apiAnswers({ status: 200, body: tom }, ["sign_in_to_post"]);
     const app = await mountApp();
 
     await choose(app, "Sign out");
@@ -177,7 +192,7 @@ describe("App header", () => {
   });
 
   it("saying yes deletes the account and brings the Google button back", async () => {
-    const requests = apiAnswers({ status: 200, body: tom });
+    const requests = apiAnswers({ status: 200, body: tom }, ["sign_in_to_post"]);
     const app = await mountApp();
     await choose(app, "Delete my account");
 

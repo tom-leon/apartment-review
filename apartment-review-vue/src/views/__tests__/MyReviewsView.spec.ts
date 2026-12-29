@@ -71,6 +71,7 @@ async function press(page: Page, label: string) {
 describe("MyReviewsView", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
+    vi.stubGlobal("google", { accounts: { id: { initialize: () => {}, renderButton: () => {} } } });
     useAuthStore().user = tom;
   });
 
@@ -104,6 +105,7 @@ describe("MyReviewsView", () => {
     const page = await openPage();
 
     expect(page.text()).toContain("Sign in to see your reviews.");
+    expect(page.find(".google-button").exists()).toBe(true);
   });
 
   it("shows your reviews as soon as you sign in", async () => {

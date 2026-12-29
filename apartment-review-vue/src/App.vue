@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { nextTick, onMounted, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useRouter } from "vue-router";
 import Button from "primevue/button";
@@ -42,6 +42,8 @@ async function deleteAccount() {
 
 onMounted(async () => {
   await Promise.all([auth.fetchMe(), features.fetchFeatures()]);
+  // The header's Google button sets Google up, so it has to be on the page before the card is asked for.
+  await nextTick();
   // Not signed in here but signed in to Google: Google's small corner card saves them the sign-in window.
   // Left out while anyone can post, so that nobody thinks they have to sign in.
   if (!user.value && features.switchedOn.includes("sign_in_to_post") && typeof google !== "undefined") {
@@ -70,7 +72,8 @@ onMounted(async () => {
         />
         <Menu ref="menu" :model="choices" popup />
       </template>
-      <GoogleSignIn v-else />
+      <!-- Hidden while anyone can post: nobody has to sign in. -->
+      <GoogleSignIn v-else-if="features.switchedOn.includes('sign_in_to_post')" />
     </div>
   </header>
   <RouterView />

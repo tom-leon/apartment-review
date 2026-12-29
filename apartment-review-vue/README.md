@@ -26,7 +26,8 @@ the backend has. Still missing before real users: the store's older functions ca
 secret; `.env.development` holds the local one). `src/stores/auth.ts` calls the API's `/auth/me`,
 `/auth/google` and `/auth/logout` with the login cookie; the header shows Google's button or
 "Hi <first name>" + Sign out. Posting takes a sign-in only while `sign_in_to_post` is switched on
-in the admin page: the API then answers 401 and the review modal asks for one. The client's
+in the admin page: the API then answers 401 and the review modal asks for one. While it is off the
+header shows no Google button; `/my-reviews` still has one, which is also how an admin signs in. The client's
 authorised JavaScript origins must include the address the app is opened from
 (`http://localhost:5173` locally; add the production address when it exists).
 
