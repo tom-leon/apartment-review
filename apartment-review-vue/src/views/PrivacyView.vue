@@ -24,6 +24,13 @@
       review.
     </p>
 
+    <h2>What we use to stop spam</h2>
+    <p>
+      We count how often each internet address uses the site, so that nobody can flood it. The
+      address is held in our server’s memory for about a day, is never saved in our database, and
+      is never linked to a review.
+    </p>
+
     <h2>Cookies</h2>
     <p>
       The site sets one cookie, called “session”. It keeps you signed in for 14 days. Google’s

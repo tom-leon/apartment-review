@@ -7,6 +7,7 @@ from returns.result import Failure, Success
 from controllers.auth import current_user, reviewer
 from database import db_dependency
 from models import User
+from rate_limit import limit_reviews
 from schemas import MyReviewResponse, ReviewCreate, ReviewResponse, ReviewUpdate
 from controllers.reviews import (
     ReviewError,
@@ -47,7 +48,10 @@ def review_http_error(error: ReviewError) -> HTTPException:
 
 
 @router.post(
-    "/reviews", response_model=ReviewResponse, status_code=status.HTTP_201_CREATED
+    "/reviews",
+    response_model=ReviewResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_reviews)],
 )
 def post_review(
     review_data: ReviewCreate,

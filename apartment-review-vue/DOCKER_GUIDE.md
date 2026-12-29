@@ -48,7 +48,6 @@ This will:
 | ----------- | -------------------------- |
 | Frontend    | http://localhost:5173      |
 | Backend API | http://localhost:8000      |
-| API Docs    | http://localhost:8000/docs |
 | Database    | localhost:5432             |
 
 ## Useful Commands
@@ -164,5 +163,5 @@ npm run dev
 
 1. Run `docker-compose up` from the frontend folder
 2. Open http://localhost:5173
-3. Test the API at http://localhost:8000/docs
+3. Test the API at http://localhost:8000/features
 4. Start building your Vue 3 frontend!

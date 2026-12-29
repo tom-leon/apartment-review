@@ -12,13 +12,18 @@ from controllers.auth import (
 )
 from database import db_dependency
 from models import User
+from rate_limit import limit_sign_ins
 from schemas import UserResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.post("/auth/google", response_model=UserResponse)
+@router.post(
+    "/auth/google",
+    response_model=UserResponse,
+    dependencies=[Depends(limit_sign_ins)],
+)
 def google_sign_in(
     request: Request,
     db: db_dependency,

@@ -270,3 +270,15 @@ def test_a_place_outside_australia_cannot_be_saved(monkeypatch):
         apartments.looked_up_address(PickedPlace(**PICKED))
 
     assert refused.value.status_code == 404
+
+
+def test_a_giant_message_is_turned_away(client):
+    response = client.post("/reviews", json={"content": "a" * 200_000})
+
+    assert response.status_code == 413
+
+
+def test_strangers_cannot_read_the_list_of_everything_the_api_does(client):
+    assert client.get("/docs").status_code == 404
+    assert client.get("/redoc").status_code == 404
+    assert client.get("/openapi.json").status_code == 404

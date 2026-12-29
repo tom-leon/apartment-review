@@ -18,6 +18,7 @@ from controllers.auth import reviewer
 from controllers.reviews import get_reviews_for_apartment
 from database import db_dependency
 from models import User
+from rate_limit import limit_picks
 from schemas import (
     ApartmentResponse,
     OSMAddressData,
@@ -110,7 +111,7 @@ def looked_up_address(picked: PickedPlace) -> OSMAddressData:
     "/apartments/from-osm",
     response_model=ApartmentResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(within_daily_picks)],
+    dependencies=[Depends(limit_picks), Depends(within_daily_picks)],
 )
 def apartment_from_osm(
     osm_data: Annotated[OSMAddressData, Depends(looked_up_address)], db: db_dependency
