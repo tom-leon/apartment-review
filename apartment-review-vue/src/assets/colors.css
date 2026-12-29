@@ -37,7 +37,7 @@
   --edge-strong: rgb(176 200 255 / 0.35);
   --edge-focus: rgb(176 200 255 / 0.75);
 
-  /* Darker than the modal: the boxes you type in and the ratings panel. */
+  /* Darker than the navy they sit on: the boxes you type in and the ratings panel. */
   --field: rgb(5 10 31 / 0.45);
   --well: rgb(5 10 31 / 0.3);
 
@@ -70,4 +70,19 @@
   --notice: #ffd76a;
   --notice-fill: rgb(255 215 106 / 0.14);
   --notice-edge: rgb(255 215 106 / 0.55);
+
+  /* The review modal: a sunset from navy to burnt orange, a warmer cream for its lines and words, and its quiet text. */
+  --dusk: linear-gradient(#142850, #2a3563 45%, #6b3f62 78%, #b5563f);
+  --retro-cream: #ffe9c0;
+  --retro-soft: #c9c3d6;
+  /* The stripe under its title and the "Post review" button. */
+  --sunset: linear-gradient(#f3b43f 0 25%, #ec8230 25% 50%, #d2452f 50% 75%, #8f3a55 75%);
+  --mustard: #f3b43f;
+  --mustard-hover: #e5a32a;
+  /* The empty part of its rating sliders. */
+  --track: #565f8c;
+  /* Its error box: dark red words on a pale red. */
+  --blocked: #8f2413;
+  --blocked-fill: #f8cfb9;
+  --blocked-edge: #a83a20;
 }

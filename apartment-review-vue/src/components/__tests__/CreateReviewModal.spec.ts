@@ -243,7 +243,7 @@ describe("CreateReviewModal posting", () => {
     await postButton(modal).trigger("click");
     await flushPromises();
 
-    expect(modal.find(".p-message-error").text()).toContain(
+    expect(modal.find(".p-dialog-footer .p-message-error").text()).toContain(
       "Pick the address from the list.",
     );
     expect(requested).toEqual([]);

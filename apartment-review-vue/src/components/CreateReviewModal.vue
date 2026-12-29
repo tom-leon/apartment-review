@@ -51,28 +51,28 @@
             <label for="conditionRating">Condition</label>
             <div class="track">
               <Slider :modelValue="conditionRating" @update:modelValue="conditionRating = nearestFive($event)" :min="0" :max="100" :step="5" />
-              <InputNumber :style="{ left: `${conditionRating}%` }" v-model="conditionRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Condition score`" />
+              <InputNumber v-model="conditionRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Condition score`" />
             </div>
           </div>
           <div class="rating-row" :style="{ '--score': scoreColor(quietnessRating) }">
             <label for="quietnessRating">Quietness</label>
             <div class="track">
               <Slider :modelValue="quietnessRating" @update:modelValue="quietnessRating = nearestFive($event)" :min="0" :max="100" :step="5" />
-              <InputNumber :style="{ left: `${quietnessRating}%` }" v-model="quietnessRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Quietness score`" />
+              <InputNumber v-model="quietnessRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Quietness score`" />
             </div>
           </div>
           <div class="rating-row" :style="{ '--score': scoreColor(locationRating) }">
             <label for="locationRating">Location</label>
             <div class="track">
               <Slider :modelValue="locationRating" @update:modelValue="locationRating = nearestFive($event)" :min="0" :max="100" :step="5" />
-              <InputNumber :style="{ left: `${locationRating}%` }" v-model="locationRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Location score`" />
+              <InputNumber v-model="locationRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Location score`" />
             </div>
           </div>
           <div class="rating-row" :style="{ '--score': scoreColor(landlordRating) }">
             <label for="landlordRating">Landlord</label>
             <div class="track">
               <Slider :modelValue="landlordRating" @update:modelValue="landlordRating = nearestFive($event)" :min="0" :max="100" :step="5" />
-              <InputNumber :style="{ left: `${landlordRating}%` }" v-model="landlordRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Landlord score`" />
+              <InputNumber v-model="landlordRating" :min="0" :max="100" :allowEmpty="false" :aria-label="`Landlord score`" />
             </div>
           </div>
         </div>
@@ -90,13 +90,12 @@
           {{ reviewText.length }} / {{ REVIEW_LIMIT }}
         </small>
       </div>
-
-      <Message v-if="error" severity="error">{{ error }}</Message>
     </div>
 
     <template #footer>
-      <!-- The notice to sign in shows in the button row, where "Post review" was just pressed. -->
-      <SignInNotice v-if="askedToSignIn && !user" class="sign-in">
+      <!-- What stops the review from posting shows in the button row, where "Post review" was just pressed. -->
+      <Message v-if="error" severity="error" class="blocker">{{ error }}</Message>
+      <SignInNotice v-else-if="askedToSignIn && !user" class="blocker">
         <strong>Sign in to post.</strong> Your name is never shown with your review.
       </SignInNotice>
       <Button label="Cancel" severity="secondary" variant="text" @click="closeModal" />
@@ -294,26 +293,83 @@ async function searchAddress(event: { query: string }) {
 </script>
 
 <style scoped>
+/* A sunset, navy down to burnt orange, with thick cream lines. PrimeVue's parts take their colours from these. */
+:global(.p-dialog.review-modal) {
+  --line: 3px;
+  --line-color: var(--retro-cream);
+  --p-dialog-background: var(--dusk);
+  --p-dialog-color: var(--retro-cream);
+  --p-dialog-border-color: var(--line-color);
+  --p-dialog-border-radius: 16px;
+  /* The bottom of the header is the sunset stripe. */
+  --p-dialog-header-padding: 1rem 2rem calc(0.875rem + 20px);
+  --p-dialog-content-padding: 1.25rem 2rem;
+  --p-dialog-footer-padding: 1rem 2rem;
+  --p-text-muted-color: var(--retro-soft);
+  --p-inputtext-placeholder-color: var(--retro-soft);
+  --p-message-secondary-simple-color: var(--retro-soft);
+  --p-inputtext-background: var(--field);
+  --p-inputtext-border-color: var(--line-color);
+  --p-inputtext-hover-border-color: var(--line-color);
+  --p-inputtext-focus-border-color: var(--line-color);
+  --p-inputtext-border-radius: 10px;
+  --p-inputtext-padding-y: 0.75rem;
+  --p-inputtext-padding-x: 1rem;
+  --p-textarea-background: var(--field);
+  --p-textarea-border-color: var(--line-color);
+  --p-textarea-hover-border-color: var(--line-color);
+  --p-textarea-focus-border-color: var(--line-color);
+  --p-textarea-border-radius: 12px;
+  --p-textarea-padding-y: 0.75rem;
+  --p-textarea-padding-x: 1rem;
+  --p-checkbox-width: 1.625rem;
+  --p-checkbox-height: 1.625rem;
+  --p-checkbox-border-radius: 7px;
+  --p-checkbox-background: var(--field);
+  --p-checkbox-border-color: var(--line-color);
+  --p-checkbox-hover-border-color: var(--line-color);
+  --p-button-text-secondary-color: var(--retro-cream);
+  --p-button-primary-background: var(--mustard);
+  --p-button-primary-hover-background: var(--mustard-hover);
+  --p-button-primary-active-background: var(--mustard-hover);
+  --p-message-border-width: var(--line);
+  --p-message-error-background: var(--blocked-fill);
+  --p-message-error-border-color: var(--blocked-edge);
+  --p-message-error-color: var(--blocked);
+  --p-message-error-shadow: none;
+  /* The sign-in notice sits on the orange end: dark behind it keeps its gold words readable. */
+  --notice-fill: var(--field);
+  border-width: var(--line);
+  /* Nearly the whole window, so the form fits a laptop screen without a scroll bar. */
+  max-height: calc(100% - 1rem);
+}
+
+:global(.review-modal .p-dialog-header) {
+  background: var(--sunset) bottom / 100% 20px no-repeat;
+}
+
 /* The address runs across the top; under it the ratings and the review sit side by side. */
 .report {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.5rem 2rem;
-  /* The boxes are dark glass with a thin pale edge, like the search bar on the home page. */
-  --p-inputtext-background: var(--field);
-  --p-inputtext-border-color: var(--edge);
-  --p-inputtext-hover-border-color: var(--edge-strong);
-  --p-inputtext-focus-border-color: var(--edge-focus);
-  --p-inputtext-border-radius: 8px;
-  --p-inputtext-padding-y: 0.75rem;
-  --p-inputtext-padding-x: 1rem;
-  --p-textarea-background: var(--field);
-  --p-textarea-border-color: var(--edge);
-  --p-textarea-hover-border-color: var(--edge-strong);
-  --p-textarea-focus-border-color: var(--edge-focus);
-  --p-textarea-border-radius: 8px;
-  --p-textarea-padding-y: 0.75rem;
-  --p-textarea-padding-x: 1rem;
+  gap: 1.125rem 2rem;
+}
+
+/* The boxes you type in have the modal's thick cream line. */
+.report :deep(.p-inputtext) {
+  border-width: var(--line);
+}
+
+/* The optional ones (unit number, tick box, review) have a thin line. */
+#unitNumber,
+#review,
+.report :deep(.p-checkbox-box) {
+  border-width: 1px;
+}
+
+/* As tall as the address box beside it, whose line is thicker. */
+#unitNumber {
+  flex: 1;
 }
 
 .report > * {
@@ -391,7 +447,8 @@ legend {
 }
 
 .count.over {
-  color: var(--p-red-400);
+  color: var(--blocked-fill);
+  font-weight: 600;
 }
 
 .ratings {
@@ -404,12 +461,20 @@ legend {
   padding: 0 0 0.5rem;
 }
 
-/* The four sliders share a darker panel instead of a frame line. */
+/* The four sliders share a darker panel, where the score colours stand out. */
 .rating-panel {
-  /* Wider on the right: at 100 the score's typing box hangs past the end of the track. */
-  padding: 0.25rem 1.75rem 1.25rem 1.25rem;
-  border-radius: 8px;
-  background: var(--well);
+  padding: 0 1.25rem;
+  border-radius: 12px;
+  border: var(--line) solid var(--line-color);
+  background: var(--field);
+  --p-slider-track-size: 6px;
+  --p-slider-track-background: var(--track);
+  --p-slider-handle-width: 20px;
+  --p-slider-handle-height: 20px;
+  --p-slider-handle-content-width: 10px;
+  --p-slider-handle-content-height: 10px;
+  --p-slider-handle-content-background: var(--retro-cream);
+  --p-slider-handle-content-hover-background: var(--retro-cream);
 }
 
 .rating-row {
@@ -417,7 +482,11 @@ legend {
   grid-template-columns: 6.5rem 1fr;
   gap: 1rem;
   align-items: center;
-  padding: 1.75rem 0 0.375rem;
+  padding: 0.5rem 0;
+}
+
+.rating-row + .rating-row {
+  border-top: var(--line) solid var(--line-color);
 }
 
 .rating-row label {
@@ -450,43 +519,52 @@ legend {
   }
 }
 
-/* Only the review modal scrolls: a thin line shows where the form passes under the buttons. */
+/* Only the review modal scrolls: a line shows where the form passes under the buttons. */
 :global(.review-modal .p-dialog-footer) {
-  padding-top: 1rem;
-  border-top: 1px solid var(--edge-faint);
-  /* On a narrow window the notice to sign in gets a line of its own above the buttons. */
+  gap: 0.75rem;
+  border-top: var(--line) solid var(--line-color);
+  /* On a narrow window the error or notice gets a line of its own above the buttons. */
   flex-wrap: wrap;
   align-items: center;
 }
 
-/* The notice starts at the form's left edge; the buttons stay on the right. */
-.sign-in {
+/* The error or notice starts at the form's left edge; the buttons stay on the right. */
+.blocker {
   margin-right: auto;
+  border-width: var(--line);
+  /* The error's line is an outline: kept inside the box, so its edge lines up with the form. */
+  outline-offset: calc(-1 * var(--line));
 }
 
-/* The score rides above the slider handle, so it moves as the handle moves. */
+:global(.p-dialog.review-modal .p-dialog-footer > .p-button) {
+  border: var(--line) solid var(--line-color);
+  border-radius: 10px;
+}
+
+/* The score sits at the end of its slider. */
 .track {
-  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
 }
 
-.track .p-inputnumber {
-  position: absolute;
-  bottom: 0.75rem;
-  transform: translateX(-50%);
-}
-
-/* The track is only 3px tall: make the whole row height clickable. */
+/* The track is only 6px tall: make the whole row height clickable. */
 .rating-row .p-slider {
+  flex: 1;
   cursor: pointer;
   --p-slider-range-background: var(--score);
+  --p-slider-handle-background: var(--score);
+  --p-slider-handle-hover-background: var(--score);
 }
 
 /* The score reads as a plain number until it is clicked, then it is a box to type in. */
 .rating-row :deep(.p-inputnumber-input) {
-  width: 3rem;
+  width: 3.5rem;
   padding: 0.125rem 0.25rem;
   text-align: center;
-  color: var(--score);
+  color: var(--star);
+  background: var(--field);
+  font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -501,13 +579,12 @@ legend {
   content: "";
   position: absolute;
   /* Also 10px past each end, where the handle sits at 0 and 100: a click there reaches them. */
-  inset: -12px -10px;
+  inset: -13px -10px;
 }
 
 /* Glide to a clicked spot; off while dragging so the handle keeps up with the mouse. */
 .rating-row .p-slider[data-p-sliding="false"] :deep(.p-slider-handle),
-.rating-row .p-slider[data-p-sliding="false"] :deep(.p-slider-range),
-.track:has(.p-slider[data-p-sliding="false"]) .p-inputnumber {
+.rating-row .p-slider[data-p-sliding="false"] :deep(.p-slider-range) {
   transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 </style>
