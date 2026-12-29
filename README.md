@@ -81,7 +81,7 @@ The browser also talks to OpenStreetMap (address look-up) and Google (sign-in bu
 
 ## Tests
 
-169 backend tests and 151 frontend tests. No database server is needed: a backend test that needs a database gets a fresh in-memory one.
+178 backend tests and 151 frontend tests. No database server is needed: a backend test that needs a database gets a fresh in-memory one.
 
 ```bash
 cd apartment-review-fastapi && uv run pytest

@@ -86,11 +86,11 @@ def test_an_admin_hides_a_review_with_one_click_and_shows_it_again(
     sign_in_as_admin(client, db, google_accounts)
     review = add_review(db, "Mould in the bathroom")
 
-    client.post(f"/admin/review/flip/{review.uid}")
+    client.post(f"/admin/review/save/{review.uid}", data={"status": "rejected"})
     db.refresh(review)
     assert review.status != "published"
 
-    client.post(f"/admin/review/flip/{review.uid}")
+    client.post(f"/admin/review/save/{review.uid}", data={"status": "published"})
     db.refresh(review)
     assert review.status == "published"
 
@@ -113,7 +113,7 @@ def test_an_admin_makes_someone_an_admin_with_one_click(client, db, google_accou
     db.add(someone)
     db.commit()
 
-    client.post(f"/admin/user/flip/{someone.uid}")
+    client.post(f"/admin/user/save/{someone.uid}", data={"is_admin": "true"})
 
     db.refresh(someone)
     assert someone.is_admin is True
@@ -136,7 +136,7 @@ def test_someone_who_is_not_an_admin_cannot_hide_a_review(client, db, google_acc
     sign_in(client, google_accounts)
     review = add_review(db, "Mould in the bathroom")
 
-    client.post(f"/admin/review/flip/{review.uid}")
+    client.post(f"/admin/review/save/{review.uid}", data={"status": "rejected"})
 
     db.refresh(review)
     assert review.status == "published"
@@ -149,13 +149,13 @@ def test_an_admin_flips_a_feature_on_and_off_with_one_click_each(
     db.add(FeatureFlag(name="coffee"))
     db.commit()
 
-    page = client.post("/admin/feature-flag/flip/coffee")
+    page = client.post("/admin/feature-flag/save/coffee", data={"enabled": "true"})
     db.expire_all()
     assert db.get(FeatureFlag, "coffee").enabled is True
     assert page.status_code == 200
     assert "coffee" in page.text
 
-    client.post("/admin/feature-flag/flip/coffee")
+    client.post("/admin/feature-flag/save/coffee", data={"enabled": "false"})
     db.expire_all()
     assert db.get(FeatureFlag, "coffee").enabled is False
 
@@ -167,7 +167,7 @@ def test_the_feature_list_shows_a_switch_for_each_feature(client, db, google_acc
 
     page = client.get("/admin/feature-flag/list").text
 
-    assert 'action="flip/coffee"' in page
+    assert 'action="save/coffee"' in page
     assert "form-switch" in page
 
 
@@ -176,7 +176,134 @@ def test_someone_who_is_not_an_admin_cannot_flip_a_feature(client, db, google_ac
     db.add(FeatureFlag(name="coffee"))
     db.commit()
 
-    client.post("/admin/feature-flag/flip/coffee")
+    client.post("/admin/feature-flag/save/coffee", data={"enabled": "true"})
 
     db.expire_all()
     assert db.get(FeatureFlag, "coffee").enabled is False
+
+
+def test_every_list_shows_everything_that_is_saved(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    add_review(db, "Mould in the bathroom")
+    db.add(FeatureFlag(name="coffee"))
+    db.commit()
+
+    for page, model in [
+        ("review", Review),
+        ("user", User),
+        ("apartment", Apartment),
+        ("feature-flag", FeatureFlag),
+    ]:
+        html = client.get(f"/admin/{page}/list").text
+        view = next(view for view in main.admin.views if view.model is model)
+        assert set(view._list_prop_names) == set(model.__table__.columns.keys())
+        assert html.count("<td") == len(model.__table__.columns) + 1
+        assert ">Delete</button>" in html
+
+
+def test_a_review_in_the_list_says_which_apartment_and_who_wrote_it(
+    client, db, google_accounts
+):
+    sign_in_as_admin(client, db, google_accounts)
+    add_review(db, "Mould in the bathroom")
+
+    page = client.get("/admin/review/list").text
+
+    assert "1 Test St" in page
+    assert db.query(User).one().email in page
+
+
+def test_an_admin_changes_a_score_and_an_address(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+    apartment = db.query(Apartment).one()
+
+    client.post(f"/admin/review/save/{review.uid}", data={"landlord_rating": "35"})
+    client.post(f"/admin/apartment/save/{apartment.uid}", data={"suburb": "Fitzroy"})
+
+    db.expire_all()
+    assert review.landlord_rating == 35
+    assert apartment.suburb == "Fitzroy"
+
+
+def test_an_admin_empties_a_score(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+    review.landlord_rating = 35
+    db.commit()
+
+    client.post(f"/admin/review/save/{review.uid}", data={"landlord_rating": ""})
+
+    db.expire_all()
+    assert review.landlord_rating is None
+
+
+def test_a_score_over_100_is_not_saved_and_the_admin_is_told(
+    client, db, google_accounts
+):
+    sign_in_as_admin(client, db, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+
+    page = client.post(
+        f"/admin/review/save/{review.uid}", data={"landlord_rating": "101"}
+    )
+
+    db.expire_all()
+    assert review.landlord_rating is None
+    assert "Not saved" in page.text
+
+
+def test_two_apartments_cannot_be_given_the_same_page(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    places = [
+        Apartment(
+            city="Sydney",
+            country="Australia",
+            country_code="au",
+            display_name=n,
+            slug=n,
+        )
+        for n in ("one", "two")
+    ]
+    db.add_all(places)
+    db.commit()
+
+    page = client.post(f"/admin/apartment/save/{places[1].uid}", data={"slug": "one"})
+
+    db.expire_all()
+    assert places[1].slug == "two"
+    assert "Not saved" in page.text
+
+
+def test_deleting_an_apartment_deletes_its_reviews(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+
+    client.post(f"/admin/apartment/remove/{review.apartment_uid}")
+
+    assert db.query(Apartment).count() == 0
+    assert db.query(Review).count() == 0
+
+
+def test_deleting_a_person_keeps_their_reviews(client, db, google_accounts):
+    sign_in_as_admin(client, db, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+
+    client.post(f"/admin/user/remove/{review.user_uid}")
+
+    db.expire_all()
+    assert db.query(User).count() == 0
+    assert db.query(Review).one().user_uid is None
+
+
+def test_someone_who_is_not_an_admin_cannot_delete_anything(
+    client, db, google_accounts
+):
+    sign_in(client, google_accounts)
+    review = add_review(db, "Mould in the bathroom")
+
+    client.post(f"/admin/apartment/remove/{review.apartment_uid}")
+    client.post(f"/admin/user/remove/{review.user_uid}")
+
+    assert db.query(Apartment).count() == 1
+    assert db.query(User).count() == 1
