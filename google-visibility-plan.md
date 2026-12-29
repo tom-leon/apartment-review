@@ -17,11 +17,11 @@
 
 ## Progress
 
-![](https://img.shields.io/badge/PROGRESS-4%2F6_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-26%2F30-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/RENTAL_PAGES-LIVE-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/ON_GOOGLE-NOT_YET-d73a49?style=for-the-badge)
+![](https://img.shields.io/badge/PROGRESS-5%2F6_TASKS_DONE-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/STEPS-27%2F30-f0ad4e?style=for-the-badge) ![](https://img.shields.io/badge/RENTAL_PAGES-LIVE-2ea44f?style=for-the-badge) ![](https://img.shields.io/badge/ON_GOOGLE-NOT_YET-d73a49?style=for-the-badge)
 
 ```
-TASKS   🟩🟩🟩🟩⬜⬜   4 / 6
-STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜⬜   26 / 30
+TASKS   🟩🟩🟩🟩🟩⬜   5 / 6
+STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩⬜⬜⬜   27 / 30
 ```
 
 | # | Task | Status | Steps |
@@ -30,8 +30,8 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩
 | 2 | One page per rental | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩🟩🟩 7/7 |
 | 3 | The page arrives already filled in | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
 | 4 | List of all pages for Google | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩 4/4 |
-| 5 | **Tell Google (manual)** | ![](https://img.shields.io/badge/BLOCKED-8b949e?style=flat-square) | ⬜⬜⬜⬜ 0/4 |
-| 6 | Let Google read the site, under one address | ![](https://img.shields.io/badge/BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
+| 5 | **Tell Google (manual)** | ![](https://img.shields.io/badge/IN_PROGRESS-f0ad4e?style=flat-square) | 🟩⬜⬜⬜ 1/4 |
+| 6 | Let Google read the site, under one address | ![](https://img.shields.io/badge/DONE-2ea44f?style=flat-square) | 🟩🟩🟩🟩🟩 5/5 |
 
 **Milestones**
 
@@ -39,8 +39,9 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩
 - ✅ Tasks 2 and 4 live 2026-12-20 (2a81795, 723bf77): a page per rental, the list of pages for Google.
 - ✅ Task 3 live 2026-12-20 (0d4b147): a rental page arrives with its title and reviews in it.
 - ✅ The site moved to nobsrent.com.au, checked live 2026-12-27.
+- ✅ Task 6 live 2026-12-29 (5e91d5c): Google may load the reviews, one address, a real "not found".
 
-**🔴 Next: put Task 6 live, then Task 5.**
+**🔴 Next: Task 5, the clicks in Google's and Cloudflare's dashboards.**
 
 - All four decisions answered 2026-12-20.
 
@@ -91,7 +92,7 @@ STEPS   🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩
 
 - 2026-12-20: every rental has its own page, and Google gets a list of all pages.
 - 2026-12-21: the site is called NoBSRent and lives at nobsrent.com.au.
-- 2026-12-29: `robots.txt` turned out to block `/api`, where every page loads its reviews. Google's copy of the home page and of each rental page ended in "Failed to fetch". Task 6 fixes it.
+- 2026-12-29: `robots.txt` turned out to block `/api`, where every page loads its reviews. Google's copy of the home page and of each rental page ended in "Failed to fetch". Task 6 fixed it the same day.
 
 ## Design
 
@@ -157,7 +158,7 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
 ## How to run this plan
 
 - 🔴 Tasks run in order, 1 to 4.
-- 🔒 Task 5 waits until Task 6 is live.
+- 🟡 Task 5 is under way: the site is in Google Search Console since 2026-12-29.
 - Each task ends with the changes shown and a commit question.
 - Run backend commands from `apartment-review-fastapi`, frontend commands from `apartment-review-vue` on Node 22 (`nvm use`).
 
@@ -278,17 +279,15 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
   - Expected: one address per rental in the local database.
   - Checked on the live site 2026-12-20: `curl -s https://apartment-review.pages.dev/sitemap.xml` lists the home page, About and all 3 reviewed rentals.
 
-## 🔒 Task 5: Tell Google (manual)
+## 🟡 Task 5: Tell Google (manual)
 
-![](https://img.shields.io/badge/TASK_5-BLOCKED-8b949e?style=flat-square) ⬜⬜⬜⬜ **0/4** · blocked until Task 6 is live
-
-> [!WARNING]
-> Wait until Task 6 is live. Until then Google's copy of every page ends in "Failed to fetch".
+![](https://img.shields.io/badge/TASK_5-IN_PROGRESS-f0ad4e?style=flat-square) 🟩⬜⬜⬜ **1/4** · started 2026-12-29
 
 > [!CAUTION]
 > Clicks in Google's and Cloudflare's dashboards, done by the owner. Labels read in their help pages on 2026-12-29.
 
-- [ ] 🔲 **Step 1: Add the site to Google Search Console**
+- [x] ✅ **Step 1: Add the site to Google Search Console**
+  - Done by the owner 2026-12-29. Google's proof text is in the domain's records.
   - Google's free dashboard for site owners: [search.google.com/search-console](https://search.google.com/search-console).
   - Dropdown of properties → **+ Add property** → **Website property** → **Domain** → `nobsrent.com.au`.
   - Google then asks for proof that the domain is yours ([its steps](https://support.google.com/webmasters/answer/9008080)).
@@ -305,9 +304,9 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
   - Cloudflare → **Workers & Pages** → the site's project → **Custom domains** → **Set up a custom domain** → `www.nobsrent.com.au` → **Continue** → confirm the record it shows ([its steps](https://developers.cloudflare.com/pages/configuration/custom-domains/)).
   - Expected: it sends people to `nobsrent.com.au` (Task 6, step 2).
 
-## 🟡 Task 6: Let Google read the site, under one address
+## ✅ Task 6: Let Google read the site, under one address
 
-![](https://img.shields.io/badge/TASK_6-BUILT,_NOT_COMMITTED-f0ad4e?style=flat-square) 🟩🟩🟩🟩🟩 **5/5** · built 2026-12-29, not committed
+![](https://img.shields.io/badge/TASK_6-DONE-2ea44f?style=flat-square) 🟩🟩🟩🟩🟩 **5/5** · commit 5e91d5c · 2026-12-29, live
 
 **Files**
 
@@ -335,6 +334,7 @@ Google / WhatsApp ──> /rental/12-smith-st-fitzroy-vic-3065
   - Run: `cd apartment-review-vue && VITE_API_URL=/api npm run build-only && npx wrangler@4 pages dev dist --binding BACKEND_URL=http://localhost:8100 --port 8788`
   - Expected: `/nope` answers 404, `/about` answers 200, and with `-H "Host: www.nobsrent.com.au"` it answers 301.
   - Passed 2026-12-29. With what `robots.txt` blocks left out, the home page and a rental page show their reviews. Lighthouse 12.8.2 gives 100 out of 100 for SEO on the home page, About and a rental page.
+  - Checked live 2026-12-29: the old address answers 301, a made-up address 404, and the pages name their one address.
 
 ## Found while planning, not in this plan
 
