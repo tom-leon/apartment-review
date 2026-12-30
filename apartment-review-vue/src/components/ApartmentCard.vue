@@ -113,7 +113,12 @@ const reviewCount = computed(() =>
 }
 
 .apartment-card :deep(.p-card-body) {
+  gap: 0.25rem;
   padding: 1rem;
+}
+
+.apartment-card :deep(.p-card-caption) {
+  gap: 0.25rem;
 }
 
 .photo {
@@ -182,11 +187,11 @@ const reviewCount = computed(() =>
 
 .quote {
   display: -webkit-box;
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
   overflow: hidden;
   font-size: 0.9375rem;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 </style>

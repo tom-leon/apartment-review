@@ -119,15 +119,15 @@ describe("HomeView", () => {
       global: { plugins: [createPinia(), PrimeVue], stubs: { teleport: true } },
     });
     await flushPromises();
-    expect(home.find("button").text()).toBe("Review a rental");
+    expect(home.find(".start").text()).toBe("Review a rental");
 
-    await home.find("button").trigger("click");
+    await home.find(".start").trigger("click");
     await flushPromises();
     await home.find("#review").setValue("Great light, slow repairs.");
     await home.findComponent(CreateReviewModal).setValue(false, "visible");
     await flushPromises();
 
-    expect(home.find("button").text()).toBe("Keep writing your review");
+    expect(home.find(".start").text()).toBe("Keep writing your review");
   });
 
   it("offers to keep writing after the popup is closed with a score moved", async () => {
@@ -137,13 +137,13 @@ describe("HomeView", () => {
     });
     await flushPromises();
 
-    await home.find("button").trigger("click");
+    await home.find(".start").trigger("click");
     await flushPromises();
     await home.findComponent(Slider).vm.$emit("update:modelValue", 80);
     await home.findComponent(CreateReviewModal).setValue(false, "visible");
     await flushPromises();
 
-    expect(home.find("button").text()).toBe("Keep writing your review");
+    expect(home.find(".start").text()).toBe("Keep writing your review");
   });
 
   it("loads the cards again once a review is posted, so the new one shows", async () => {

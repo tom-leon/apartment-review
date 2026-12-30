@@ -4,6 +4,8 @@
 #app {
   /* The gap between the sides of the window and the page content. */
   --side: clamp(1rem, 4vw, 3rem);
+  /* The top gap grows with the height of the window and always clears the account button. */
+  --top: clamp(4.5rem, 12vh, 8rem);
   position: relative;
   /* A column at least as tall as the window, so the footer rests on the bottom edge of a short page. */
   display: flex;
@@ -12,8 +14,7 @@
   min-height: 100svh;
   /* The space kept between the page and the footer band. */
   row-gap: 4rem;
-  /* The top gap grows with the height of the window and always clears the account button. */
-  padding: clamp(4.5rem, 12vh, 8rem) var(--side) 0;
+  padding: var(--top) var(--side) 0;
 }
 
 /* The reading pages (About, Terms, Privacy): one narrow column of plain text, in the middle of the window. */

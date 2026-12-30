@@ -1,19 +1,10 @@
 <template>
   <main>
-    <h1>Tell the next tenant <br />what it’s <span class="rainbow">really</span> like.</h1>
-    <div class="start-glow">
-      <Button
-        icon="pi pi-pencil"
-        :label="hasDraft ? 'Keep writing your review' : 'Review a rental'"
-        size="large"
-        class="start"
-        @click="showModal = true"
-      />
-    </div>
+    <h1>Tell the next tenant <br class="fold" />what it’s <span class="rainbow">really</span> like.</h1>
+    <SearchBar class="search" @search="search" @ask="asked = true" @clear="clearSearch" />
     <Message v-if="posted" severity="success">
       Thanks. Your review is live.
     </Message>
-    <SearchBar class="search" @search="search" @ask="asked = true" @clear="clearSearch" />
     <Message v-if="error" severity="error">{{ error }}</Message>
     <Message v-if="asked" severity="info">AI answers are coming soon.</Message>
     <section v-if="searchResults || recentApartments.length" aria-labelledby="places-heading">
@@ -27,6 +18,15 @@
         </li>
       </ul>
     </section>
+    <div class="start-glow">
+      <Button
+        icon="pi pi-pencil"
+        :label="hasDraft ? 'Keep writing your review' : 'Review a rental'"
+        size="large"
+        class="start"
+        @click="showModal = true"
+      />
+    </div>
 
     <CreateReviewModal ref="reviewModal" v-model:visible="showModal" @submit="showPostedReview" />
     <ReadReviewsModal :apartment="reading" @close="reading = null" />
@@ -94,15 +94,26 @@ function clearSearch() {
 </script>
 
 <style scoped>
+/* Higher than the other pages, so the cards show at once, but always under the sign-in button in the top corner.
+   The gaps and the cards below grow with the height of the window: roomy on a big screen, still all in view on a laptop. */
+main {
+  margin-top: calc(clamp(3.5rem, 8vh, 7rem) - var(--top));
+}
+
 h1 {
-  max-width: 14em;
-  margin-inline: auto;
   text-align: center;
-  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.2;
   letter-spacing: 0;
-  margin-bottom: 2rem;
+  margin-bottom: clamp(1.25rem, 3.2vh, 3rem);
+}
+
+/* One line where it fits, so the reviewed places start high on the page. */
+@media (min-width: 60rem) {
+  .fold {
+    display: none;
+  }
 }
 
 .rainbow {
@@ -118,11 +129,17 @@ h1 {
   color: transparent;
 }
 
-.start-glow {
-  position: relative;
-  isolation: isolate;
-  width: fit-content;
+.search {
   margin-inline: auto;
+}
+
+/* Stays at the bottom of the window over the cards, and comes to rest under them, above the footer. */
+.start-glow {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 1;
+  width: fit-content;
+  margin: 2rem auto 0;
   transition: transform 0.2s;
 }
 
@@ -167,21 +184,12 @@ h1 {
   font-size: 1.25rem;
 }
 
-.p-message,
-.search {
-  margin-top: 3rem;
-  margin-inline: auto;
-}
-
-/* A note about the search sits close under the search bar. */
-.search ~ .p-message {
+.p-message {
   margin-top: 1.5rem;
 }
 
-/* As wide as four full-size cards, so the heading lines up with the first card. */
 section {
-  max-width: 99rem;
-  margin: 3rem auto 0;
+  margin: clamp(1.75rem, 4.8vh, 4rem) auto 0;
 }
 
 h2 {
@@ -190,6 +198,7 @@ h2 {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
+  text-align: center;
 }
 
 /* The cards share the row and widen with the window up to a limit, then sit in the middle. One per row on a phone. */
@@ -197,15 +206,22 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 1rem;
+  gap: 1.5rem;
   padding: 0;
   list-style: none;
 }
 
 .cards li {
   flex: 1 1 13rem;
-  max-width: 24rem;
-  /* After a search the page stops with this much sky under the first row, so the row is seen to end. */
-  scroll-margin-bottom: 1rem;
+  max-width: clamp(18rem, 40vh, 24rem);
+  /* After a search the page stops with the first row just above the floating button. */
+  scroll-margin-bottom: 6rem;
+}
+
+/* One card per row on a phone: let it fill the row. */
+@media (max-width: 30rem) {
+  .cards li {
+    max-width: none;
+  }
 }
 </style>
