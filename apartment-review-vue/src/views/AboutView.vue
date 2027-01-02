@@ -5,16 +5,14 @@
       A rental ad shows a home at its best. Here, the people who lived there tell the next tenant
       what it’s really like.
     </p>
-    <!-- TODO: replace [business name] with the registered business name. -->
     <p>
-      NoBSRent is run by [business name], in Victoria, Australia. No landlord, real-estate
-      agency or advertiser is behind it.
+      NoBSRent is run from Victoria, Australia. No landlord, real-estate agency or advertiser is
+      behind it.
     </p>
     <p>
-      Reviews are written by renters. A reviewer’s name is never shown, and nobody checks a review
-      before it appears.
+      Reading and posting are free. Reviews appear as soon as they are posted, without the
+      reviewer’s name, and nobody checks them first.
     </p>
-    <p>Reading and posting are free, and there are no ads.</p>
     <p>
       Got an idea, or found a problem? Tell us on the
       <RouterLink to="/contact">Contact page</RouterLink>.
