@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.3",
-    "@types/node": "^24.10.4",
+    "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.0.3",
     "@vue/test-utils": "^2.5.1",
     "@vue/tsconfig": "^0.8.1",
